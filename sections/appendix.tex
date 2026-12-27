@@ -44,6 +44,10 @@ Counts below give participants followed by eligible items. Ranges reflect differ
 
 \paragraph{Data provenance.} All datasets were obtained from their public releases (OpenNeuro, OSF, Dryad or the authors' repositories), or from their authors, under the terms specified therein.
 
+\paragraph{Reading times and surprisal.} We retain words with valid reading times from at least five participants and exclude the first word of each text. Surprisal sums the log probabilities of a word's subword tokens; we do not apply the correction for tokenizers with leading whitespace \citep{pimentel2024compute,oh2024leading}.
+
+\paragraph{Pooling of embeddings.} Subword representations are averaged within words, and word representations within sentences or scan windows, except for Tuckute, where we use the final token, and the N400 datasets, where we use the critical word.
+
 \paragraph{Feature extraction.} All model weights are frozen. We use single precision up to 3.3 billion parameters and bfloat16 above that size, and overlapping windows for texts that exceed the context length. Preprocessing, response folds and control features are the same for all models.
 
 \paragraph{Regressions.} The mixed models (Tables~\ref{tab:pooled} and \ref{tab:matched}) are fitted with \texttt{lme4} by restricted maximum likelihood (BOBYQA optimizer) with Satterthwaite $t$-tests (\texttt{lmerTest}). The robustness fits of Table~\ref{tab:robust} use the same software and settings. In several of them, and in the neural fit of Table~\ref{tab:pooled}, a random-effect variance is estimated at zero.
@@ -55,6 +59,16 @@ Each row of Table~\ref{tab:robust} changes one thing in the regression of Table~
 Table~\ref{tab:dose} gives five effects that are not in Table~\ref{tab:matched}, on the same ten outcomes. (1) \emph{Soft constraints, one indicator}: the three soft constraints are treated as a single constraint, which gives their average effect on the Pile. (2) \emph{Noisy attention $\times$ $\log_{10}$ params}: how much the change in score per tenfold increase in parameters differs between noisy and standard networks. A positive value on reading times and a negative value on neural data mean that noisy networks lose less on reading times and gain less on neural data than standard networks as they get larger. (3) \emph{Noisy attention, per step of $\lambda$}: among noisy networks only, the change in score from one penalty level to the next (five levels, from $\lambda=0$ to $\lambda=10^{-1}$). (4) \emph{Hard window $\times$ $\log_{10}$ params}: as (2), for the hard window. (5) \emph{Hard window, per doubling of the field}: among hard-window networks only, the change in score when the number of tokens that the model can use doubles (13, 25, 49).
 
 \paragraph{Matched regressions.}
+For the soft constraints, the normalized score $s_{nd}$ of network $n$ on dataset $d$ is modeled as
+\begin{equation}
+\begin{aligned}
+ s_{nd} ={}& \beta_0+\sum_k\beta_k C_{kn}+\beta_D D_n\\
+          &+\sum_k\beta_{kD}C_{kn}D_n+\beta_S\log_{10}P_n\\
+          &+u_d+u_{dk}+u_g+u_n+u_{dm}+\varepsilon_{nd},
+\end{aligned}
+\label{eq:matched}
+\end{equation}
+where $C_{kn}$ indicates whether network $n$ uses mechanism $k$, $D_n$ indicates BabyLM training, and $P_n$ denotes parameter count. With the Pile as the reference corpus, $\beta_k$ estimates each mechanism's effect relative to the standard Transformer, and $\beta_{kD}$ its interaction with the data constraint. Analogous regressions are fitted for noisy attention and the hard window, omitting the BabyLM terms for the latter. We additionally test interactions with model size and the effect of constraint strength (Table~\ref{tab:dose}).
 The soft comparison uses 81 networks in 24 configurations, noisy attention 108 in 36 and the hard window 36 in 12. Standard networks recur across these sets. We include random intercepts for dataset, dataset by mechanism, configuration, trained network and dataset by matched set (corpus, size and seed). For a single dataset we use configuration and matched set. We refit after dropping terms with variance at most $10^{-6}$ times residual variance, retaining the dataset intercept and keeping all terms in word-class fits. The grouped soft fit replaces the mechanism indicators with a single binary predictor. Size interactions use log size centered over the three sizes. Within-mechanism fits omit the dataset by mechanism term and code penalties in increasing order from 0 to 4, or use the base-two logarithm of the receptive field. We include size in both fits and corpus in the noise fit.
 
 \section{Representational Evaluation: Details}
@@ -63,7 +77,7 @@ The soft comparison uses 81 networks in 24 configurations, noisy attention 108 i
 \subsection{Implementation of the RDM regression}
 \label{app:rsa-cv}
 
-We store the upper triangle of each representational dissimilarity matrix (RDM). For all-pairs fits, the sufficient statistics are computed by fold block as $F^\top W F$, where $F$ indicates item membership in folds and $W$ holds pairwise products for the relevant statistic. The Gaussian variance is estimated by maximum likelihood on training pairs. Scores are averaged over 30 partitions for reading and ten for neural data, with the same partitions for all models. For Dundee, GECO and OneStop, we sample 30 million pairs per measure and reuse them across models.
+We store the upper triangle of each representational dissimilarity matrix (RDM). For all-pairs fits, the sufficient statistics are computed by fold block as $F^\top W F$, where $F$ indicates item membership in folds and $W$ holds pairwise products for the relevant statistic. The Gaussian variance is estimated by maximum likelihood on training pairs. Scores are averaged over 30 partitions for reading and ten for neural data, with the same partitions for all models. For Dundee, GECO and OneStop, we sample 30 million pairs per measure and reuse them across models. In each of the five folds over items, a pair is in the training set if both items lie outside the held-out fold, and in the test set if both lie inside it; for the audiobook fMRI datasets, folds are defined over runs or stories (Appendix~\ref{app:continuous}).
 
 \paragraph{Whole-network embedding RDM.} The concatenation of all layers is not constructed explicitly. With every feature z-scored, the Gram matrix of the concatenation is the sum of the per-layer Gram matrices, accumulated layer by layer in double precision; the row sums provide the centering, and one minus the Pearson correlation follows. Layer~0 (the token embedding lookup) is excluded.
 
@@ -179,7 +193,10 @@ Variant & Models & Memory & Data & Memory & Data \\
 
 \vspace{.6em}
 \includegraphics[width=.93\textwidth]{figures/fig_scaling_brain.pdf}
-\caption{\textbf{Larger models have lower alignment with reading times and higher alignment with neural data on almost every dataset.} Normalized score of each model against its number of parameters, for the 20 reading measures (top) and the nine neural datasets (bottom). Lines are least-squares fits on the logarithm of the number of parameters. $\rho$: Spearman correlation with model size, with stars as in Table~\ref{tab:units}.}
+% TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
+% labels read "Behavioral similarity" / "Neural similarity" (the script is
+% already updated; the PDF still says "alignment").
+\caption{\textbf{Larger models have lower similarity to reading times and higher similarity to neural data on almost every dataset.} Normalized score of each model against its number of parameters, for the 20 reading measures (top) and the nine neural datasets (bottom). Lines are least-squares fits on the logarithm of the number of parameters. $\rho$: Spearman correlation with model size, with stars as in Table~\ref{tab:units}.}
 \label{fig:scaling-units}
 \end{figure*}
 

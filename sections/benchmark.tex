@@ -32,21 +32,19 @@ training corpus.
 Each mechanism is implemented as originally proposed; for the three 
 soft constraints, this means that the mechanism replaces the rotary 
 position embeddings of the standard model.
-Each of the 33 models is an average over at least three random seeds 
-and, for the two mechanisms with an adjustable strength, over the 
-strength levels we trained (198 networks in total; 
+Each of the 33 models averages several trained networks (random seeds 
+and, for two mechanisms, strength levels; 198 networks in total; 
 Appendix~\ref{app:models}).
 
 \paragraph{Standard models ($M=0$, $D=0$; 62 models).}
 These models impose no cognitively motivated constraint on memory for 
 earlier context: they neither restrict access to it nor degrade the 
 information retained.
-They are trained on large corpora.
-They include Transformers (GPT-2, GPT-Neo, OPT, Pythia, Llama, 
-Ministral, OLMo, Qwen) as well as recurrent and state-space 
-architectures (RWKV-4, Mamba) 
-\citep{peng2023rwkv,gu2024mamba,daogu2024transformers}, and serve as 
-the reference against which constrained models are compared.
+They are trained on large corpora, and include Transformers as well as 
+recurrent and state-space architectures 
+\citep{peng2023rwkv,gu2024mamba,daogu2024transformers}.
+They serve as the reference against which constrained models are 
+compared.
 
 \paragraph{Memory-constrained models ($M=1$, $D=0$; 25 models).}
 These models constrain memory for earlier context in one of five ways, 
@@ -74,16 +72,13 @@ public models that use one of them
 % Transformer: forgetting gate), and say so explicitly here or in 
 % Table~\ref{tab:models}.
 
-\paragraph{Data-constrained models ($M=0$, $D=1$; 14 models).}
-These models are trained on the BabyLM corpus without a memory 
-constraint: eleven challenge submissions and baselines 
+\paragraph{Data-constrained models ($D=1$; 26 models).}
+Fourteen models are trained on the BabyLM corpus without a memory 
+constraint ($M=0$): eleven challenge submissions and baselines 
 \citep{warstadt2023findings,hu2024secondbabylm} and three standard 
 Transformers that we trained on the same corpus.
-
-\paragraph{Memory- and data-constrained models ($M=1$, $D=1$; 12 models).}
-These are the networks that we trained with a memory mechanism on the 
-BabyLM corpus (all mechanisms but the hard window, which we trained on 
-the Pile only).
+Twelve further networks, which we trained, combine BabyLM training with 
+a memory mechanism ($M=1$; all mechanisms but the hard window).
 
 \subsection{Behavioral Track}
 \label{sec:behavioral}
@@ -111,9 +106,7 @@ eye-tracking corpora provide 17, for a total of 20 behavioral measures
 % text ("first-pass duration, go-past time, and total reading time where 
 % available") does not cover ZuCo.
 For each measure, the reading time of a word is its mean over 
-participants.
-We retain words with valid reading times from at least five 
-participants and exclude the first word of each text.
+participants (Appendix~\ref{app:implementation}).
 % TODO (Boubacar): confirm that spillover from the previous word is not 
 % modelled (the controls are word length and frequency only). If so, we 
 % should say it here or in Limitations.
@@ -122,8 +115,6 @@ participants and exclude the first word of each text.
 The surprisal $S_i$ of a word $w_i$ is the negative log probability 
 that the model assigns to it given the preceding context, summed over 
 its subword tokens.
-We do not apply the correction for tokenizers with leading whitespace 
-\citep{pimentel2024compute,oh2024leading}.
 
 \paragraph{Dissimilarity.}
 For a pair of words $(w_i, w_j)$ with mean reading times $\bar{r}_i$ 
@@ -158,8 +149,7 @@ sentence, and two with audiobooks
 \citep{li2022lepetitprince,shain2020fmri}, in which an item is a 
 sentence or a scan window.
 The remaining two datasets measure N400 amplitudes at sentence-final 
-words \citep{federmeier2007multiple,hubbard2019downstream}, as released 
-by \citet{szewczyk2022context}.
+words \citep{federmeier2007multiple,hubbard2019downstream,szewczyk2022context}.
 Unlike the behavioral track, which contains only reading data, the 
 neural track combines listening and reading.
 % TODO (Boubacar): give the number of listening and reading datasets 
@@ -192,11 +182,8 @@ each model separately, multiplies the number of comparisons and gives
 models with more layers more chances to fit the human data.
 The whole network can be used because the dissimilarities defined below 
 compare vectors of any dimensionality.
-Subword representations are averaged within words, and word 
-representations within sentences or scan windows, except for Tuckute, 
-where we use the final token, and the N400 datasets, where we use the 
-critical word 
-(Appendices~\ref{app:implementation}--\ref{app:continuous}).
+Representations are averaged within words and within items, with two 
+exceptions described in Appendix~\ref{app:implementation}.
 % TODO (Boubacar): why the final token for Tuckute and not the average 
 % over words as in the other sentence-level datasets? Justify it here in 
 % one clause, or use the same pooling everywhere.
@@ -217,144 +204,92 @@ one dissimilarity per pair of items whatever the number and width of
 its layers.
 They are scored with the procedure of \S\ref{sec:scoring}.
 
-\subsection{Quantifying Human--Model Alignment}
+\subsection{Scoring}
 \label{sec:scoring}
 
-Comparing human alignment across heterogeneous language models poses 
-a methodological challenge: models differ in their representational 
-dimensionality and number of layers. Conventional encoding approaches 
-such as ridge regression therefore involve different numbers of 
-predictors across models and require decisions about which layers 
-to evaluate.
-
-To address this challenge, we adopt a common framework based on 
-representational dissimilarity matrices (RDMs)
-\citep{kriegeskorte2008rsa,abnar2019blackbox}, illustrated in 
-Figure~\ref{fig:overview}D.
-For a dataset containing $N$ linguistic items, each model is 
-represented by an $N\times N$ dissimilarity matrix, irrespective 
-of its architectural depth or width.
-Each model thus contributes a single dissimilarity predictor, 
-ensuring that the dimensionality of the regression problem is 
-identical across models.
-Although word surprisal is already scalar, we extend this framework 
-to behavioral data to evaluate both forms of alignment according 
-to a common principle: whether linguistic items that differ in 
-the model also differ in human data.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_pareto_ab.pdf}
-\caption{\textbf{No model has the highest behavioral and neural alignment.}
-(A) Median normalized scores across all behavioral measures and 
-neural datasets.
-(B) Scores on Natural Stories and Le Petit Prince.
-Circles identify Pareto-optimal models, and marker size encodes 
-parameter count.}
-\label{fig:pareto}
-\end{figure*}
+Both tracks yield, for each dataset, a model dissimilarity $m_{ij}$ and 
+a human dissimilarity $h_{ij}$ for every pair of items.
+We use the same procedure to compute the two scores of a model, its 
+\emph{behavioral similarity} and its \emph{neural similarity}.
 
 \paragraph{Held-out prediction.}
-For each dataset, we predict human dissimilarity $h_{ij}$ from 
-model dissimilarity $m_{ij}$ and a vector of control 
-dissimilarities $c_{ij}$:
+We ask how much the model dissimilarity improves the prediction of the 
+human dissimilarity beyond a vector of control dissimilarities $c_{ij}$:
 \begin{equation}
  h_{ij}=\alpha+\boldsymbol{\gamma}^{\top}c_{ij}
        +\beta m_{ij}+\varepsilon_{ij}.
 \end{equation}
-Control variables capture differences in word length, frequency, 
-and other lexical, temporal, or acoustic properties where relevant 
+The controls are differences in word length and frequency, together 
+with positional, temporal, or acoustic properties where relevant 
 (Appendix~\ref{app:rsa}).
-We compare this regression with a baseline excluding $m_{ij}$, 
-thereby quantifying the predictive contribution of model 
-dissimilarities beyond these confounds.
+We compare this regression with a baseline that excludes $m_{ij}$.
+Each model thus contributes a single predictor, so the regression has 
+the same size for every model.
+Both regressions are evaluated with five-fold cross-validation over 
+items \citep{schutt2023statistical}, so that no item contributes to both 
+training and test pairs (Appendix~\ref{app:rsa-cv}).
+The score of a model on a dataset is the mean held-out gain in Gaussian 
+log likelihood per pair over the baseline.
+% TODO (Boubacar): give the reason for scoring with the gain in Gaussian 
+% log likelihood, when RSA work usually reports a correlation between 
+% dissimilarity matrices and encoding work reports explained variance. 
+% One clause here is enough.
 
-Both regressions are evaluated using five-fold item-level 
-cross-validation \citep{schutt2023statistical}.
-A pair is included in the training set if both items are outside 
-the held-out fold, and in the test set if both are inside.
-For continuous fMRI datasets, folds are defined over runs or 
-stories, and only pairs across runs or stories are considered.
-The model's score is the mean held-out gain in Gaussian log 
-likelihood per pair relative to the baseline.
+\paragraph{Normalization by a noise ceiling.}
+Datasets differ in how noisy they are, which limits how well any model 
+can predict them.
+As a noise ceiling, we compute the same gain with one half of the 
+participants predicting the other half, averaged over 15 random splits, 
+and divide each model's score by this split-half reference.
+Because the reference is computed on half-samples and is not corrected 
+to the full sample, it is not a strict upper bound, and normalized 
+scores can exceed one (Appendix~\ref{app:rsa-ceilings}).
+% TODO (Boubacar): the previous version of the paper also reported an 
+% "RSA ceiling": the split-half correlation between the two half-sample 
+% RDMs, Spearman-Brown corrected to the full sample, then square-rooted. 
+% That one is a true upper bound (the best Podcast model reached .34 of 
+% it). Why was it dropped? Should we report it next to the current 
+% reference (at least in the appendix), so that "noise ceiling" is 
+% literally accurate and readers can see how far models are from it?
 
-\paragraph{Noise ceiling and aggregation.}
-To account for differences in reliability across datasets, we 
-compute the same predictive gain between two halves of the 
-participants, averaged over 15 random splits.
-Each model's score is normalized by this split-half reference 
-value.
-The reference uses half of the participants and is not an upper 
-bound, so normalized scores can exceed one.
-We define \emph{behavioral alignment} as the median normalized 
-score across the 20 reading measures, and \emph{neural alignment} 
-as the median normalized score across the nine neural datasets.
-\begin{table*}[t]
-\centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
- & Memory $\beta_M$ & Data $\beta_D$ & $M\times D$ $\beta_{MD}$ & $\log_{10}$ params $\beta_S$ \\
-\midrule
-\csname @@input\endcsname tables/pooled_table.tex
-\bottomrule
-\end{tabular}
-\caption{Normalized score differences (SE) across models. $M$ compares memory mechanisms outside BabyLM, $D$ compares BabyLM with other training among models without $M$, and $M D$ is the interaction. The last column gives the change per tenfold increase in parameters. The bottom rows repeat the comparison on the two control datasets (ordinary least squares). Stars use Holm adjustment within each row for the first three effects and unadjusted tests for size ($^{*}p<.05$, $^{**}p<.01$, $^{***}p<.001$).}
-\label{tab:pooled}
-\end{table*}
+\paragraph{Track scores.}
+A model's behavioral similarity is its median normalized score over the 
+20 behavioral measures, and its neural similarity is its median 
+normalized score over the nine neural datasets.
+These two scores are what we report for each model.
 
-\subsection{Assessing the Robustness of Constraint Effects}
+\subsection{Statistical Analysis}
+\label{sec:stats}
 
-\paragraph{Dataset-level robustness.}
-To determine whether our findings depend on aggregating heterogeneous 
-datasets, we repeat our analyses on two naturalistic datasets 
-independently: Natural Stories self-paced reading and Le Petit 
-Prince fMRI.
+We analyze the scores at two levels: across all 113 models, and within 
+the networks trained for this study.
 
 \paragraph{Benchmark-level comparisons.}
-We quantify associations between model properties and human 
-alignment using Spearman correlations.
-To estimate the association of memory and developmental constraints 
-with alignment at matched model size, we fit linear mixed-effects 
-models separately for behavioral and neural scores.
-Fixed effects include memory constraint ($M$), developmental 
-constraint ($D$), their interaction, and $\log_{10}$ parameter 
-count, with random intercepts for model and dataset.
+Across all models, we quantify the association between model 
+properties, such as size, and each similarity score with Spearman 
+correlations.
+To estimate the association of each constraint with similarity at 
+matched model size, we fit linear mixed-effects models, separately for 
+the behavioral and the neural track.
+The normalized score of a model on a dataset is predicted from the 
+memory constraint ($M$), the data constraint ($D$), their interaction, 
+and $\log_{10}$ parameter count, with random intercepts for model and 
+dataset.
 
 \paragraph{Controlled comparisons.}
-To assess the robustness of these associations, we compare each 
-memory mechanism with standard Transformers of the same size 
-and training corpus.
-We fit separate regressions for soft constraints, noisy attention, 
-and hard-window attention.
-For soft constraints, the normalized score $s_{nd}$ of network 
-$n$ on dataset $d$ is modeled as
-\begin{equation}
-\begin{aligned}
- s_{nd} ={}& \beta_0+\sum_k\beta_k C_{kn}+\beta_D D_n\\
-          &+\sum_k\beta_{kD}C_{kn}D_n+\beta_S\log_{10}P_n\\
-          &+u_d+u_{dk}+u_g+u_n+u_{dm}+\varepsilon_{nd},
-\end{aligned}
-\label{eq:matched}
-\end{equation}
-where $C_{kn}$ indicates whether network $n$ uses mechanism $k$, 
-$D_n$ indicates BabyLM training, and $P_n$ denotes parameter count.
-With the Pile as the reference corpus, $\beta_k$ estimates each 
-mechanism's effect relative to the standard Transformer, and 
-$\beta_{kD}$ its interaction with developmental constraints.
+Within the trained networks, we compare each memory mechanism with 
+standard Transformers of the same size, training corpus, and seed.
+We fit separate mixed-effects regressions for the soft constraints, 
+noisy attention, and the hard window, each predicting the normalized 
+score of a network on a dataset from the mechanism, BabyLM training, 
+their interaction, and $\log_{10}$ parameter count 
+(Equation~\ref{eq:matched}, Appendix~\ref{app:implementation}).
 
-Random intercepts account for dataset ($u_d$), dataset by 
-mechanism ($u_{dk}$), configuration ($u_g$), network ($u_n$), 
-and dataset by matched set ($u_{dm}$), where each matched set 
-is defined by corpus, size, and seed.
-Analogous regressions are fitted for noisy and hard-window 
-attention, omitting developmental terms for the latter.
-We additionally test interactions with model size and the effect 
-of constraint strength (Appendix~\ref{app:implementation}).
-
-We consider a constraint to improve both forms of human alignment 
-when its estimated effect is positive and statistically significant 
-for both behavioral and neural data.
-All tests are two-sided, with Holm correction across non-size 
-terms within each fit, and we report 95\% confidence intervals.
-
+\paragraph{Criterion and tests.}
+We consider that a constraint improves both forms of similarity when 
+its estimated effect is positive and statistically significant on both 
+tracks.
+All tests are two-sided, with Holm correction across the non-size terms 
+of each fit, and we report 95\% confidence intervals.
+% TODO (Yair): the mixed models use Satterthwaite t-tests. Do we want a 
+% permutation test on the main effects as a robustness check?
