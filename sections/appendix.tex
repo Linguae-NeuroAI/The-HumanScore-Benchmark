@@ -50,6 +50,37 @@ Counts below give participants followed by eligible items. Ranges reflect differ
 
 \paragraph{Feature extraction.} All model weights are frozen. We use single precision up to 3.3 billion parameters and bfloat16 above that size, and overlapping windows for texts that exceed the context length. Preprocessing, response folds and control features are the same for all models.
 
+\paragraph{Statistical analysis.}
+We analyze the scores at two levels: across all 113 models, and within 
+the networks trained for this study.
+
+\emph{Comparisons across models.} Across all models, we quantify the association between model 
+properties, such as size, and each similarity score with Spearman 
+correlations.
+To estimate the association of each constraint with similarity at 
+matched model size, we fit linear mixed-effects models, separately for 
+the behavioral and the neural track.
+The normalized score of a model on a dataset is predicted from the 
+memory constraint ($M$), the data constraint ($D$), their interaction, 
+and $\log_{10}$ parameter count, with random intercepts for model and 
+dataset.
+
+\emph{Minimal-pair comparisons.} Within the trained networks, we compare each memory mechanism with 
+standard Transformers of the same size, training corpus, and seed.
+We fit separate mixed-effects regressions for the soft constraints, 
+noisy attention, and the hard window, each predicting the normalized 
+score of a network on a dataset from the mechanism, BabyLM training, 
+their interaction, and $\log_{10}$ parameter count 
+(Equation~\ref{eq:matched}).
+
+\emph{Criterion and tests.} We consider that a constraint improves both forms of similarity when 
+its estimated effect is positive and statistically significant on both 
+tracks.
+All tests are two-sided, with Holm correction across the non-size terms 
+of each fit, and we report 95\% confidence intervals.
+% TODO (Yair): the mixed models use Satterthwaite t-tests. Do we want a 
+% permutation test on the main effects as a robustness check?
+
 \paragraph{Regressions.} The mixed models (Tables~\ref{tab:pooled} and \ref{tab:matched}) are fitted with \texttt{lme4} by restricted maximum likelihood (BOBYQA optimizer) with Satterthwaite $t$-tests (\texttt{lmerTest}). The robustness fits of Table~\ref{tab:robust} use the same software and settings. In several of them, and in the neural fit of Table~\ref{tab:pooled}, a random-effect variance is estimated at zero.
 
 \paragraph{Robustness of the comparison across models (Table~\ref{tab:robust}).}
@@ -118,6 +149,32 @@ Within each dataset and region set, we rank the 198 trained networks by raw scor
 \paragraph{Scoring.} Pairs of words are \emph{easy--easy} (or \emph{frequent--frequent}) when both words are in the undemanding class, and \emph{any-hard} (or \emph{any-rare}) when at least one is in the demanding class. The RDM regression is refitted within each kind of pair, with the same folds, and the result is divided by a split-half ceiling computed on the same pairs. A measure enters the regressions of Table~\ref{tab:matched} if the demanding class has at least 250 words and the ceilings of both kinds of pairs are stable across splits (coefficient of variation below 0.5).
 
 
+
+\section{Illustration on Two Datasets}
+\label{app:two}
+To illustrate the main results on familiar data, we repeat the analyses of \S\ref{sec:results-pareto} with one widely studied dataset for each track: Natural Stories self-paced reading \citep{futrell2021natural} and Le Petit Prince fMRI \citep{li2022lepetitprince}. The same pattern holds (Figure~\ref{fig:pareto-two}; Table~\ref{tab:pooled-two}): the behavioral end of the Pareto front contains only models trained on BabyLM data, the neural end only standard models, and the effects of both constraints and of model size keep their signs.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_pareto_b.pdf}
+\caption{\textbf{The Pareto Front on One Dataset for Each Track.} As Figure~\ref{fig:pareto}, with the normalized scores on Le Petit Prince fMRI (horizontal) and Natural Stories self-paced reading (vertical). \textit{The behavioral end of the front contains only models trained on BabyLM data, and the neural end only standard models.}}
+\label{fig:pareto-two}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $\beta_M$ & $\beta_D$ & $\beta_{MD}$ & $\beta_S$ \\
+\midrule
+\csname @@input\endcsname tables/pooled_table_two.tex
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Model Properties and Scores on One Dataset for Each Track.} As Table~\ref{tab:pooled}, for Natural Stories self-paced reading and Le Petit Prince fMRI (ordinary least squares).}
+\label{tab:pooled-two}
+\end{table}
 
 \section{Untrained Networks}
 \label{app:untrained}
@@ -199,6 +256,24 @@ Variant & Models & Memory & Data & Memory & Data \\
 \caption{\textbf{The Effect of Model Size on Each Behavioral Measure and Neural Dataset.} Normalized score of each model against its number of parameters, for the 20 behavioral measures (top) and the nine neural datasets (bottom). Lines are least-squares fits on the logarithm of the number of parameters. $\rho$: Spearman correlation with model size, with stars as in Table~\ref{tab:units}. \textit{Larger models have lower scores on almost every behavioral measure and higher scores on every neural dataset.}}
 \label{fig:scaling-units}
 \end{figure*}
+
+\begin{table*}[p]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{All datasets} & \multicolumn{2}{c}{Syntactic load} & \multicolumn{2}{c}{Word frequency} & \multicolumn{2}{c}{Network (rank)} & \multicolumn{2}{c}{One dataset} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+ & Behavior & Brain & easy & hard & frequent & rare & language & MD & NS SPR & LPP \\
+ & (20) & (9) & (12) & (12) & (10) & (10) & (4) & (4) & (1) & (1) \\
+\midrule
+\csname @@input\endcsname tables/matched_table.tex
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Minimal-Pair Comparisons of Constrained and Standard Transformers.} Each of the first five rows gives the difference in score (SE below) between Transformers with one memory mechanism and standard Transformers of the same size, trained on the Pile. The BabyLM row gives the effect of training on BabyLM data and the last row the change per tenfold increase in parameters, both from the fit for the soft constraints; the interaction rows give the change in each memory effect under BabyLM training. Columns give the two track scores, their versions for low and high working-memory load (easy, hard) and long-term-memory load (frequent, rare), the language and multiple-demand (MD) networks, and one dataset for each track (NS SPR: Natural Stories self-paced reading; LPP: Le Petit Prince fMRI). Hard and rare pairs contain at least one qualifying word. Network columns use fractional ranks, all other columns normalized scores. Counts give measures per column. Stars follow Table~\ref{tab:pooled}, with Holm adjustment over all non-size terms within each fit; significant estimates are in bold. \textit{No memory mechanism significantly raises both scores under any definition.}}
+\label{tab:matched}
+\end{table*}
 
 \begin{table*}[p]
 \centering

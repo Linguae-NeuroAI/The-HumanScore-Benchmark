@@ -92,17 +92,12 @@ model assigns to each word is used to predict how long humans take to
 read it.
 
 \paragraph{Data.}
-We use nine English reading corpora.
-Three are self-paced reading corpora: Natural Stories 
-\citep{futrell2021natural}, Brown \citep{smithlevy2013effect}, and UCL 
-\citep{frank2013reading}.
-Six are eye-tracking corpora: Dundee \citep{kennedy2003dundee}, GECO 
-\citep{cop2017geco}, Provo \citep{luke2018provo}, MECO 
-\citep{siegelman2022meco}, OneStop \citep{berzak2025onestop}, and ZuCo 
-\citep{hollenstein2018zuco}.
-Each self-paced reading corpus provides one measure, and the 
-eye-tracking corpora provide 17, for a total of 20 behavioral measures 
-(Appendix~\ref{app:datasets}).
+We use nine English reading corpora: three self-paced reading corpora
+\citep{futrell2021natural,smithlevy2013effect,frank2013reading} and six
+eye-tracking corpora
+\citep{kennedy2003dundee,cop2017geco,luke2018provo,siegelman2022meco,berzak2025onestop,hollenstein2018zuco}.
+Together they provide 20 behavioral measures, one from each self-paced
+reading corpus and 17 from eye tracking (Appendix~\ref{app:datasets}).
 % TODO (Boubacar): list the 20 measures exactly. The score table has 
 % fp/gp/tt for Dundee, three entries for MECO, OneStop and Provo 
 % (one labelled "sp": what does it stand for?), two for GECO, and three 
@@ -141,21 +136,19 @@ embeddings of a linguistic item are used to predict the pattern of
 neural activity that the item evokes in the human brain.
 
 \paragraph{Data.}
-We use nine English datasets spanning four recording modalities 
-(electrocorticography, MEG, EEG, and fMRI).
-Three datasets contain continuous recordings during story listening, 
-one each in electrocorticography \citep{zada2025podcast}, MEG 
-\citep{gwilliams2022neural}, and EEG 
-\citep{broderick2018electrophysiological}; in these, an item is a word.
-Four datasets are fMRI recordings: two with isolated sentences 
-\citep{pereira2018toward,tuckute2024driving}, in which an item is a 
-sentence, and two with audiobooks 
-\citep{li2022lepetitprince,shain2020fmri}, in which an item is a 
-sentence or a scan window.
-The remaining two datasets measure N400 amplitudes at sentence-final 
-words \citep{federmeier2007multiple,hubbard2019downstream,szewczyk2022context}.
-Unlike the behavioral track, which contains only reading data, the 
-neural track combines listening and reading.
+We use nine English datasets in four recording modalities
+(Appendix~\ref{app:datasets}).
+Three are continuous recordings during story listening, in
+electrocorticography \citep{zada2025podcast}, MEG
+\citep{gwilliams2022neural}, and EEG
+\citep{broderick2018electrophysiological}, in which an item is a word.
+Four are fMRI datasets, two with isolated sentences
+\citep{pereira2018toward,tuckute2024driving} and two with audiobooks
+\citep{li2022lepetitprince,shain2020fmri}, in which an item is a sentence
+or a scan window.
+Two measure N400 amplitudes at sentence-final words
+\citep{federmeier2007multiple,hubbard2019downstream,szewczyk2022context}.
+The neural track thus combines listening and reading.
 % TODO (Boubacar): give the number of listening and reading datasets 
 % (listening: the three continuous recordings and the two audiobook fMRI 
 % datasets; reading: Pereira, Tuckute and the two N400 studies?).
@@ -262,81 +255,44 @@ A model's Behavioral Similarity is its median normalized score over the
 normalized score over the nine neural datasets.
 These two scores are what we report for each model.
 
-\subsection{Statistical Analysis}
+\paragraph{Statistical analysis.}
 \label{sec:stats}
-
-We analyze the scores at two levels: across all 113 models, and within 
-the networks trained for this study.
-
-\paragraph{Benchmark-level comparisons.}
-Across all models, we quantify the association between model 
-properties, such as size, and each similarity score with Spearman 
-correlations.
-To estimate the association of each constraint with similarity at 
-matched model size, we fit linear mixed-effects models, separately for 
-the behavioral and the neural track.
-The normalized score of a model on a dataset is predicted from the 
-memory constraint ($M$), the data constraint ($D$), their interaction, 
-and $\log_{10}$ parameter count, with random intercepts for model and 
-dataset.
-
-\paragraph{Controlled comparisons.}
-Within the trained networks, we compare each memory mechanism with 
-standard Transformers of the same size, training corpus, and seed.
-We fit separate mixed-effects regressions for the soft constraints, 
-noisy attention, and the hard window, each predicting the normalized 
-score of a network on a dataset from the mechanism, BabyLM training, 
-their interaction, and $\log_{10}$ parameter count 
-(Equation~\ref{eq:matched}, Appendix~\ref{app:implementation}).
-
-\paragraph{Criterion and tests.}
-We consider that a constraint improves both forms of similarity when 
-its estimated effect is positive and statistically significant on both 
-tracks.
-All tests are two-sided, with Holm correction across the non-size terms 
-of each fit, and we report 95\% confidence intervals.
-% TODO (Yair): the mixed models use Satterthwaite t-tests. Do we want a 
-% permutation test on the main effects as a robustness check?
+Across the 113 models, we relate model properties to each score with
+Spearman correlations and with linear mixed-effects regressions of the
+normalized scores on the memory constraint, the data constraint, their
+interaction, and $\log_{10}$ parameter count.
+Within the networks trained for this study, we compare each memory
+mechanism with standard Transformers of the same size and training corpus.
+All tests are two-sided with Holm correction, and we report 95\% confidence
+intervals (Appendix~\ref{app:implementation}).
 
 \subsection{Leaderboard}
 \label{sec:leaderboard}
 
-AKIN is maintained as a public leaderboard, so that new models can be 
-compared with the 113 models evaluated here.\footnote{The address is 
+AKIN is maintained as a public leaderboard, so that new models can be
+compared with the 113 models evaluated here.\footnote{The address is
 withheld for anonymous review.}
 % For the final version, replace the footnote text by:
 % \url{https://github.com/Linguae-NeuroAI/The-HumanScore-Benchmark}
 % (repository to be renamed to match AKIN).
-
-\paragraph{Submission.}
-A submission consists of a link to a model on the Hugging Face Hub.
-We run the model with frozen weights through the same pipeline as all 
-other models and add its two scores to the leaderboard.
-
-\paragraph{Eligibility.}
-A model is eligible if (i) its weights are publicly available on the 
-Hub; (ii) it is an autoregressive language model that returns 
-next-token probabilities and the hidden states of every layer through 
-the standard interface; and (iii) it processes English text.
-Submitters also report the number of parameters, the training corpus 
-and its size, and any memory or data constraint, which we use to place 
-the model in the $2\times2$ design.
-% TODO (Boubacar): criterion (ii) excludes masked language models, but 
-% the BabyLM group includes GPT-BERT. Either state how such models are 
-% scored and widen the criterion, or keep it and say that GPT-BERT is 
+A submission is a link to a model on the Hugging Face Hub: any English
+autoregressive language model with public weights that returns next-token
+probabilities and the hidden states of every layer.
+% TODO (Boubacar): this criterion excludes masked language models, but
+% the BabyLM group includes GPT-BERT. Either state how such models are
+% scored and widen the criterion, or keep it and say that GPT-BERT is
 % run in its autoregressive mode.
-
-\paragraph{What is reported.}
-The leaderboard shows the Pareto front of Behavioral and Neural 
-Similarity (as in Figure~\ref{fig:pareto}), updated with each new model, 
-together with tables of the leading models on each track and of the 
-models on the Pareto front.
-
-\paragraph{Held-out data.}
-To limit tuning to the benchmark, we keep additional human data 
-unreleased and report scores on these data as a separate measure.
-% TODO (Boubacar): can we actually do this? Which behavioral and neural 
-% data could be kept unreleased (they must not be public datasets), and 
-% can the 113 models be scored on them before publication? If not, we 
-% remove this paragraph and say instead how we limit tuning (for 
+We run the model with frozen weights through the same pipeline as all
+other models, and report its two scores together with the Pareto front of
+Figure~\ref{fig:pareto}, updated with each submission.
+To limit tuning to the benchmark, we keep additional human data unreleased
+and report scores on these data separately.
+% TODO (Boubacar): can we actually do this? Which behavioral and neural
+% data could be kept unreleased (they must not be public datasets), and
+% can the 113 models be scored on them before publication? If not, we
+% remove this sentence and say instead how we limit tuning (for
 % example, that only we run the scoring).
+% (Removed for space: submitters also report the number of parameters, the
+% training corpus and its size, and any memory or data constraint, which we
+% use to place the model in the 2x2 design; the leaderboard also lists the
+% leading models on each track.)

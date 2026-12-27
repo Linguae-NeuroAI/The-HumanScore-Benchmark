@@ -1,19 +1,5 @@
 \section{Results}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_pareto_ab.pdf}
-% TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
-% labels read "Behavioral Similarity" / "Neural Similarity" (the script is
-% already updated; the PDF still says "alignment").
-% TODO (Boubacar): in Figures 2-4, please use the same four group names and colors as
-% the text (Standard, Memory-constrained, Data-constrained, Memory- and
-% data-constrained), and "Ours-..." -> a neutral name (the text says "trained for
-% this study"). Is the caption right that every labelled model is on the front?
-\caption{\textbf{Which Language Models Best Predict Human Behavioral and Neural Data?} Each point is one of the 113 models, placed by its Neural Similarity (horizontal) and Behavioral Similarity (vertical); color gives its group and size its number of parameters. An ideal model would lie in the upper right corner. Circled models form the Pareto front: no other model exceeds them on both scores. (A) Scores over all 20 behavioral measures and nine neural datasets. (B) Scores on one widely studied dataset for each track, Natural Stories self-paced reading and Le Petit Prince fMRI. \textit{No model, cognitively constrained or standard, achieves the highest score on both tracks: the models that best predict behavior are small and mostly cognitively constrained, and those that best predict neural data are large standard models.}}
-\label{fig:pareto}
-\end{figure*}
-
 \begin{table*}[t]
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -21,10 +7,10 @@
 \toprule
  & Memory $\beta_M$ & Data $\beta_D$ & $M\times D$ $\beta_{MD}$ & $\log_{10}$ params $\beta_S$ \\
 \midrule
-\csname @@input\endcsname tables/pooled_table.tex
+\csname @@input\endcsname tables/pooled_table_main.tex
 \bottomrule
 \end{tabular}
-\caption{\textbf{Which Model Properties Predict Behavioral and Neural Similarity?} Regression coefficients (SE) across the 113 models. $\beta_M$: memory-constrained versus standard models; $\beta_D$: data-constrained versus standard models; $\beta_{MD}$: interaction between the two constraints; $\beta_S$: change per tenfold increase in parameters. Top rows: Behavioral and Neural Similarity over all datasets. Bottom rows: one dataset for each track, Natural Stories self-paced reading and Le Petit Prince fMRI (ordinary least squares). Stars use Holm adjustment within each row for the first three effects and unadjusted tests for size ($^{*}p<.05$, $^{**}p<.01$, $^{***}p<.001$). \textit{Both constraints are associated with higher Behavioral Similarity but not with higher Neural Similarity; model size shows the reverse.}}
+\caption{\textbf{Which Model Properties Predict Behavioral and Neural Similarity?} Regression coefficients (SE) across the 113 models. $\beta_M$: memory-constrained versus standard models; $\beta_D$: data-constrained versus standard models; $\beta_{MD}$: interaction between the two constraints; $\beta_S$: change per tenfold increase in parameters. Stars use Holm adjustment within each row for the first three effects and unadjusted tests for size ($^{*}p<.05$, $^{**}p<.01$, $^{***}p<.001$). \textit{Both constraints are associated with higher Behavioral Similarity but not with higher Neural Similarity; model size shows the reverse.}}
 \label{tab:pooled}
 \end{table*}
 
@@ -49,11 +35,24 @@ similar to the brain and less similar to behavior
 cognitively constrained models, which would have to improve both scores at
 once.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_pareto_a.pdf}
+% Drawn by analysis/make_main_figs.py from analysis/data/own_bench_seedmean.csv.
+% TODO (Boubacar): please check this regenerated figure against yours (same
+% data and front as make_figs.py; group names and colours now follow the text
+% and Figure 1; networks trained for this study carry a dagger instead of
+% "Ours-"). Figure 3 could not be regenerated here (its inputs are not in the
+% repository) and still has the old colours, names and "alignment" axis labels.
+\caption{\textbf{Which Language Models Best Predict Human Behavioral and Neural Data?} Each point is a model, placed by its Neural Similarity (horizontal) and Behavioral Similarity (vertical); color and marker give its group, and size its number of parameters. The 110 models with both scores are shown. An ideal model would lie in the upper right corner. Circled models form the Pareto front: no other model exceeds them on both scores. $\dagger$: trained for this study. \textit{No model, cognitively constrained or standard, achieves the highest score on both tracks: the models that best predict behavior are small and mostly cognitively constrained, and those that best predict neural data are large standard models.}}
+\label{fig:pareto}
+\end{figure}
+
 \subsection{No Model Has the Highest Behavioral and Neural Similarity}
 \label{sec:results-pareto}
 
-Figure~\ref{fig:pareto}A plots the Behavioral and Neural Similarity of the
-113 models. An ideal model would occupy the upper right corner, with the
+Figure~\ref{fig:pareto} plots the Behavioral and Neural Similarity of the
+models. An ideal model would occupy the upper right corner, with the
 highest score on both tracks. If no model does, the most human-like models
 lie along the Pareto front, the set of models that no other model exceeds
 on both scores; the two ends of the front are the best models on each track
@@ -83,7 +82,7 @@ constrained model.
 \label{fig:where}
 \end{figure*}
 
-Figure~\ref{fig:pareto}A describes individual models, but these models differ in
+Figure~\ref{fig:pareto} describes individual models, but these models differ in
 several properties at once: a data-constrained model, for example, may also
 differ from a standard model in its size. To ask which properties predict
 high Behavioral or Neural Similarity, we regress these scores on (1) the
@@ -102,14 +101,9 @@ have higher Behavioral Similarity but not higher Neural Similarity, and
 larger models the reverse; no property is associated with higher scores on
 both tracks.
 
-To illustrate these results on familiar data, we repeat both analyses with
-one widely studied dataset for each track: Natural Stories self-paced
-reading \citep{futrell2021natural} and Le Petit Prince fMRI
-\citep{li2022lepetitprince}. The same pattern holds
-(Figure~\ref{fig:pareto}B; Table~\ref{tab:pooled}, bottom rows): the
-behavioral end of the Pareto front contains only models trained on BabyLM
-data, the neural end only standard models, and the effects of both
-constraints and of model size keep their signs.
+The same pattern holds when each track is reduced to one widely studied
+dataset, Natural Stories self-paced reading and Le Petit Prince fMRI
+(Appendix~\ref{app:two}).
 
 \subsection{No Advantage Under High Memory Load or in the Multiple-Demand Network}
 \label{sec:results-where}
@@ -138,24 +132,6 @@ behavioral end of the Pareto front consists of BabyLM GPT-BERT models, the
 neural end of standard models, and the two scores are negatively correlated
 ($\rho=-.79$).
 
-\begin{table*}[t]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{2.4pt}
-\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccccccc@{}}
-\toprule
- & \multicolumn{2}{c}{All datasets} & \multicolumn{2}{c}{Syntactic load} & \multicolumn{2}{c}{Word frequency} & \multicolumn{2}{c}{Network (rank)} & \multicolumn{2}{c}{One dataset} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
- & Behavior & Brain & easy & hard & frequent & rare & language & MD & NS SPR & LPP \\
- & (20) & (9) & (12) & (12) & (10) & (10) & (4) & (4) & (1) & (1) \\
-\midrule
-\csname @@input\endcsname tables/matched_table.tex
-\bottomrule
-\end{tabular}}
-\caption{\textbf{Minimal-Pair Comparisons of Constrained and Standard Transformers.} Each of the first five rows gives the difference in score (SE below) between Transformers with one memory mechanism and standard Transformers of the same size, trained on the Pile. The BabyLM row gives the effect of training on BabyLM data and the last row the change per tenfold increase in parameters, both from the fit for the soft constraints; the interaction rows give the change in each memory effect under BabyLM training. Columns give the two track scores, their versions for low and high working-memory load (easy, hard) and long-term-memory load (frequent, rare), the language and multiple-demand (MD) networks, and one dataset for each track (NS SPR: Natural Stories self-paced reading; LPP: Le Petit Prince fMRI). Hard and rare pairs contain at least one qualifying word. Network columns use fractional ranks, all other columns normalized scores. Counts give measures per column. Stars follow Table~\ref{tab:pooled}, with Holm adjustment over all non-size terms within each fit; significant estimates are in bold. \textit{No memory mechanism significantly raises both scores under any definition.}}
-\label{tab:matched}
-\end{table*}
-
 \paragraph{High long-term-memory load.}
 Rare words are encountered seldom, are weakly stored in long-term memory,
 and are read slowly \citep{brysbaert2018word}. Language models trained on
@@ -173,17 +149,6 @@ negatively correlated ($\rho=-.76$; Figure~\ref{fig:where}B).
 % & Schuler (2024) were cited from their abstract/title, and Brysbaert et al.
 % (2018) is a review of the word frequency effect: it supports "read slowly"
 % but perhaps not "weakly stored in long-term memory" in those words.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_scaling.pdf}
-% TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
-% labels read "Behavioral Similarity" / "Neural Similarity" (the script is
-% already updated; the PDF still says "alignment").
-% TODO (Boubacar): please add panel letters (A, B) and use the colors of Figure 2.
-\caption{\textbf{Model Size Has Opposite Effects on Behavioral and Neural Similarity.} Behavioral Similarity (left) and Neural Similarity (right) of the 113 models as a function of their number of parameters. Colors and markers give the model group; lines are least-squares fits on the logarithm of the number of parameters. \textit{Larger models are less similar to human behavior ($\rho=-.82$) and more similar to human brain activity ($\rho=+.79$).}}
-\label{fig:scaling}
-\end{figure*}
 
 \paragraph{Multiple-demand network.}
 Restricting the neural track to the language network (\S\ref{sec:neural})
@@ -266,6 +231,14 @@ the cognitive constraint, no memory mechanism raises both Behavioral and
 Neural Similarity. The behavioral advantage of memory-constrained models in
 \S\ref{sec:results-pareto} is therefore not reproduced in minimal pairs.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_scaling_col.pdf}
+% Drawn by analysis/make_main_figs.py (same data and statistics as make_figs.py).
+\caption{\textbf{Model Size Has Opposite Effects on Behavioral and Neural Similarity.} (A) Behavioral Similarity of the 113 models and (B) Neural Similarity of the 110 models that have this score, as a function of the number of parameters. Colors and markers give the model group; lines are least-squares fits on the logarithm of the number of parameters. \textit{Larger models are less similar to human behavior ($\rho=-.82$) and more similar to human brain activity ($\rho=+.79$).}}
+\label{fig:scaling}
+\end{figure}
+
 \subsection{Model Size Has Opposite Effects on Behavioral and Neural Similarity}
 \label{sec:results-scale}
 
@@ -314,11 +287,13 @@ of model size. Size is itself almost perfectly correlated with perplexity
 across models ($\rho=-.95$), and it has no remaining association with either
 score once perplexity is taken into account ($-.12$ and $-.05$), so that its
 effects cannot be separated from those of the quality of the language model.
-% TODO (Boubacar): these two correlations are computed on 110 models: the
-% script (tacl_checks.R) drops the three Ministral-3 models. With all 113
-% models they are -.69 and -.13 (p=.18, 95% CI [-.31,.06]). Why are these
-% three excluded? Either say "110 models" here and in Section 4.1, or report
-% the 113-model values.
+% Note: these two correlations, Figure 2 and the neural panel of Figure 4
+% use 110 models. The three Ministral-3 models have no Neural Similarity:
+% make_figs.py excludes their Le Petit Prince scores ("embeddings extracted
+% without the language-model weights") and therefore their neural median.
+% TODO (Boubacar): can Ministral-3 be rerun on Le Petit Prince, so that all
+% analyses use 113 models? Until then the text should say 110 where it applies
+% (Section 4.1 says "across all models" for rho = -.67).
 % Note (Yair): the adjusted correlation is not evidence that the two scores
 % are unrelated at a given size: its interval reaches -.28, the correlation
 % is negative in four of five size bands (none significant), and noisy
