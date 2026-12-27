@@ -53,29 +53,23 @@ can therefore be less human-like in what it predicts and more human-like in
 what it represents.
 
 \paragraph{Limitations and future work.}
-This interpretation cannot be separated, in our design, from a difference
-between the tracks: behavior is predicted from the output of the model and
-neural data from its embeddings. The dissociation may thus lie between
-predictions and representations, and not between behavior and brain;
-consistent with this possibility, surprisal from larger models also
-predicts fMRI responses less well \citep{linschuler2026surprisal}.
-Evaluating surprisal against neural data, and embeddings against behavior,
-would separate the two. Our minimal pairs are limited to five memory
-mechanisms, in models of at most 125M parameters trained on two corpora,
-and the soft constraints also replace the rotary position embeddings.
-Constraints may act differently at scale: the only behavioral gain that we
-observed, for noisy attention, appeared in the largest networks, and came
-with lower Neural Similarity. Testing cognitive constraints in larger
-models is therefore a priority. Finally, all human datasets are in English;
-normalized scores are not bounded by one, so that the track scores depend
-on the use of the median; we did not vary the scoring choices (embeddings
-of the whole network, correlation distance); and the analyses of memory
-load and of the multiple-demand network are exploratory.
-% Removed for space (can return in the 12-page final version): the wide
-% confidence intervals on Neural Similarity for noisy attention and the hard
-% window; the untrained networks come from a single model family; the
-% hard-window result; and the minimal-pair result that child-scale training
-% improves the prediction of reading times for rare words (Table matched).
+In our design, behavior is predicted from the output of a model and neural
+data from its embeddings. The dissociation may thus lie between predictions
+and representations, and not between behavior and brain; consistent with
+this possibility, surprisal from larger models also predicts fMRI responses
+less well \citep{linschuler2026surprisal}. We leave the separation of these
+two accounts to future work. Our minimal pairs involve models of at most
+125M parameters, and constraints may act differently at scale. Larger
+constrained models, other languages, other scoring choices, and other
+definitions of memory load are likewise left for future work.
+% Removed for space (can return in the 12-page final version): five
+% mechanisms and two corpora only; the soft constraints also replace the
+% rotary position embeddings; the one behavioral gain (noisy attention)
+% appeared only in the largest networks, with lower Neural Similarity;
+% normalized scores are not bounded by one, so track scores depend on the
+% median; wide confidence intervals for noisy attention and the hard window;
+% untrained networks from a single model family; the hard-window result; the
+% rare-word result for child-scale training (Table matched).
 
 \paragraph{Conclusion.}
 In Marr's terms, behavior and brain activity give complementary evidence
