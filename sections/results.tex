@@ -89,13 +89,14 @@ constrained model.
 
 Figure~\ref{fig:pareto}A describes individual models, but these models differ in
 several properties at once: a data-constrained model, for example, may also
-differ from a standard model in its size. To ask
-which property predicts high Behavioral or Neural Similarity, we regress these scores on:
-(1) the memory constraint, (2) the data constraint, (3) their interaction, and (4) model
-size. Table~\ref{tab:pooled} shows that adding a memory-constrain to a model
-increases Behavioral Similarity, compared to standard LLMs ($+.028$, SE $.009$)
-but decreases Neural Similarity ($-.083$, SE $.052$). Similarly,
-data-constrained models have higher Behavioral Similarity ($+.073$) and lower Neural Similarity ($-.184$). The interaction between the
+differ from a standard model in its size. To ask which properties predict
+high Behavioral or Neural Similarity, we regress these scores on (1) the
+memory constraint, (2) the data constraint, (3) their interaction, and (4)
+model size (\S\ref{sec:stats}). Table~\ref{tab:pooled} shows that
+memory-constrained models have higher Behavioral Similarity than standard
+models ($+.028$, SE $.009$), but not higher Neural Similarity ($-.083$,
+SE $.052$). Similarly, data-constrained models have higher Behavioral
+Similarity ($+.073$) and lower Neural Similarity ($-.184$). The interaction between the
 two constraints is negative for Behavioral Similarity ($-.050$): among
 BabyLM models, a memory constraint brings no further behavioral advantage.
 In contrast, model size has the opposite profile: each tenfold increase in
@@ -135,6 +136,77 @@ as a function of model size across the benchmark.
 Lines indicate least-squares fits over all models.}
 \label{fig:scaling}
 \end{figure*}
+
+\subsection{No Advantage Under High Memory Load or in the Multiple-Demand Network}
+\label{sec:results-where}
+
+The scores in \S\ref{sec:results-pareto} are computed over all pairs of
+items and, for the neural track, in the language network. These choices
+might hide an advantage of cognitively constrained models. The constraints
+concern memory, so their benefit should be largest where the load on memory
+is high, and it could be diluted when all words are scored together. We
+therefore recompute the scores in three ways (Figure~\ref{fig:where};
+Appendix~\ref{app:wordclass}).
+% TODO (Boubacar): the caption of Figure 3 says that panel A uses Natural
+% Stories and Podcast only, and panel B the median reading score and Podcast,
+% whereas Table 2 counts 12 and 10 measures for these analyses. Which datasets
+% enter each panel? Please state it here or in the caption.
+
+\paragraph{High working-memory load.}
+The memory constraints limit or degrade access to earlier context, as human
+working memory does. Their benefit should therefore be largest for words
+that require retrieving earlier material, such as a verb that must be
+integrated with a distant subject. We measure this load with the
+integration cost of Dependency Locality Theory \citep{gibson2000dlt}, and
+restrict both scores to pairs of words in which at least one word has a
+high cost. The main pattern is unchanged (Figure~\ref{fig:where}A): the
+behavioral end of the Pareto front consists of BabyLM GPT-BERT models, the
+neural end of standard models, and the two scores are negatively correlated
+($\rho=-.79$).
+
+\paragraph{High long-term-memory load.}
+Rare words are encountered seldom, are weakly stored in long-term memory,
+and are read slowly \citep{brysbaert2018word}. Language models trained on
+billions of words predict rare words more accurately than human readers do,
+which has been proposed as the reason why larger models predict reading
+times less well
+\citep{ohschuler2023why,oh2024frequency,oh2026superhuman}. A model trained
+on a child-scale amount of text should not have this advantage, so the
+benefit of the data constraint should be largest on rare words. We
+therefore restrict both scores to pairs that contain a rare word. BabyLM
+models then have the highest behavioral scores, but the neural end of the
+Pareto front again consists of standard models, and the two scores remain
+negatively correlated ($\rho=-.76$; Figure~\ref{fig:where}B).
+% TODO (Yair): check the three new references. Oh & Linzen (2026) and Oh, Yue
+% & Schuler (2024) were cited from their abstract/title, and Brysbaert et al.
+% (2018) is a review of the word frequency effect: it supports "read slowly"
+% but perhaps not "weakly stored in long-term memory" in those words.
+
+\paragraph{Multiple-demand network.}
+Restricting the neural track to the language network (\S\ref{sec:neural})
+could itself hide an advantage. Working memory in demanding tasks is
+commonly associated with the domain-general multiple-demand network
+\citep{duncan2010multiple,fedorenko2013broad}, and a constraint on working
+memory might therefore make a model more similar to this network than to
+the language network. This reasoning is open to debate: the working-memory
+demands of language comprehension have been found in the language network
+itself, and not in the multiple-demand network
+\citep{shain2022robust,diachek2020domain}. We nevertheless test it, and
+recompute Neural Similarity in the multiple-demand network for the four
+datasets in which it can be measured (Appendix~\ref{app:md}). The
+behavioral end of the Pareto front then consists of memory-constrained
+Transformers trained for this study, the neural end again of standard
+models, and the correlation remains negative ($\rho=-.75$;
+Figure~\ref{fig:where}C). Scores in the two networks are highly correlated
+across models ($\rho=.96$ to $.99$; Table~\ref{tab:md}), so this analysis
+could reveal only a large advantage specific to the multiple-demand
+network.
+
+In summary, under none of the three definitions does a model, constrained
+or standard, obtain the highest score on both tracks. The absence of an
+advantage in \S\ref{sec:results-pareto} is therefore not explained by
+averaging over words with a low memory load, or by the choice of the
+language network.
 
 \subsection{Memory Constraint Effects Are Not Robust Across 
 Controlled Comparisons}
@@ -187,45 +259,17 @@ Similarity.
 None of the five tested memory mechanisms reliably improves 
 both Behavioral and Neural Similarity.
 
-
-
-\subsection{Similarity Under High Cognitive Demands}
-\label{sec:results-where}
-
-Memory constraints may not improve similarity uniformly across 
-linguistic stimuli, but their benefits could emerge under 
-conditions associated with greater cognitive demands.
-We investigate this possibility through three exploratory 
-analyses (Table~\ref{tab:matched}).
-
-First, we examine word pairs containing syntactically costly 
-words, as defined by Dependency Locality Theory 
-\citep{gibson2000dlt}.
-No constraint significantly improves similarity, although 
-noisy attention yields a positive behavioral estimate 
-($+.102$, $p=.054$ after correction).
-Second, we examine pairs containing rare words, whose 
-increased predictability in larger models has been proposed 
-as an explanation for poorer Behavioral Similarity 
-\citep{ohschuler2023why}.
-No constraint significantly improves similarity, while hard 
-context windows reduce it ($-.113$, $p=.013$).
-Finally, we examine Neural Similarity within the multiple-demand 
-network, associated with working memory and other demanding 
-tasks \citep{duncan2010multiple,fedorenko2013broad}.
-No constraint significantly improves model rankings within 
-this network.
-Scores in the two networks are highly correlated across models 
-($\rho=.96$ to $.99$; Table~\ref{tab:md}), so this analysis can 
-detect only large network-specific benefits.
-
-Behavioral and Neural Similarity remain negatively correlated 
-across all three analyses ($\rho=-.79$, $-.76$, and $-.75$, 
-respectively; Figure~\ref{fig:where}).
-Thus, focusing on conditions associated with greater cognitive 
-demands does not resolve the dissociation between Behavioral 
-and Neural Similarity.
-
+% TODO (Yair): the paragraph below holds the controlled-comparison results
+% that were in the old "high cognitive demands" subsection (they come from
+% Table 2). To be reworked when this subsection is rewritten.
+The same holds under the three alternative definitions of
+\S\ref{sec:results-where} (Table~\ref{tab:matched}). For pairs containing a
+word with a high integration cost, no constraint significantly improves
+similarity, although noisy attention yields a positive behavioral estimate
+($+.102$, $p=.054$ after correction). For pairs containing a rare word, no
+constraint significantly improves similarity, and the hard context window
+reduces it ($-.113$, $p=.013$). In the multiple-demand network, no
+constraint significantly improves model rankings.
 
 \subsection{Scaling Dissociates Behavioral and Neural Similarity}
 \label{sec:results-scale}
