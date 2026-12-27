@@ -13,3 +13,28 @@
 \caption{\textbf{The Effect of Model Size on Each Behavioral Measure and Neural Dataset.} Normalized score of each model against its number of parameters, for the 20 behavioral measures (top) and the nine neural datasets (bottom). Lines are least-squares fits on the logarithm of the number of parameters. $\rho$: Spearman correlation with model size, with stars as in Table~\ref{tab:units}. \textit{Larger models have lower scores on almost every behavioral measure and higher scores on every neural dataset.}}
 \label{fig:scaling-units}
 \end{figure*}
+
+% ---- Strength-level table and its explanation, removed 2026-12-28 for the appendix page limits
+
+\paragraph{Additional fits for the trained networks (Table~\ref{tab:dose}).}
+Table~\ref{tab:dose} gives five effects that are not in Table~\ref{tab:matched}, on the same ten outcomes. (1) \emph{Soft constraints, one indicator}: the three soft constraints are treated as a single constraint, which gives their average effect on the Pile. (2) \emph{Noisy attention $\times$ $\log_{10}$ params}: how much the change in score per tenfold increase in parameters differs between noisy and standard networks. A positive value on reading times and a negative value on neural data mean that noisy networks lose less on reading times and gain less on neural data than standard networks as they get larger. (3) \emph{Noisy attention, per step of $\lambda$}: among noisy networks only, the change in score from one penalty level to the next (five levels, from $\lambda=0$ to $\lambda=10^{-1}$). (4) \emph{Hard window $\times$ $\log_{10}$ params}: as (2), for the hard window. (5) \emph{Hard window, per doubling of the field}: among hard-window networks only, the change in score when the number of tokens that the model can use doubles (13, 25, 49).
+
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{All datasets} & \multicolumn{2}{c}{Syntactic load} & \multicolumn{2}{c}{Word frequency} & \multicolumn{2}{c}{Network (rank)} & \multicolumn{2}{c}{One dataset} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+ & Behavior & Brain & easy & hard & frequent & rare & language & MD & NS SPR & LPP \\
+\midrule
+\csname @@input\endcsname tables/dose_table.tex
+\bottomrule
+\end{tabular}}
+% TODO (Boubacar): please add one italic take-home sentence at the end of this caption,
+% as in the other captions.
+\caption{\textbf{Effects of Model Size and Constraint Strength in Minimal Pairs.} Additional effects in the networks trained for this study (SE below), with columns, stars and bold as in Table~\ref{tab:matched}. Row 1: average effect of the three soft constraints on the Pile. Rows 2 and 4: difference between constrained and standard networks in the change of score per tenfold increase in parameters. Row 3: change in score per penalty level, among networks with noisy attention. Row 5: change in score when the window doubles, among hard-window networks. Appendix~\ref{app:implementation} explains each row.}
+\label{tab:dose}
+\end{table}
