@@ -1,0 +1,92 @@
+%% More broadly, we find a systematic dissociation between behavioral and neural alignment: no model leads on both, and increasing model size is associated with poorer behavioral alignment but better neural alignment.%%
+
+
+\section{Introduction}
+
+\begin{figure*}[t]
+\centering
+% Register updated labels to the original PDF's cropped bounding box.
+\setlength{\unitlength}{\dimexpr\textwidth/879\relax}
+\setlength{\fboxsep}{0pt}
+\newcommand{\relabel}[4]{\put(#1,#2){\colorbox{white}{\makebox(#3,24)[l]{\sffamily\scriptsize #4}}}}
+\begin{picture}(879,730)
+\put(0,0){\includegraphics[trim=10 318 10 45,clip,width=\textwidth]{figures/fig_overview_page.png}}
+\relabel{86}{162}{155}{Self-paced reading (3)}
+\relabel{86}{125}{155}{Eye tracking (17)}
+\relabel{316}{167}{122}{fMRI (4)}
+\relabel{316}{128}{122}{EEG / MEG (4)}
+\put(316,87){\colorbox{white}{\makebox(125,35)[l]{\sffamily\scriptsize ECoG (1)}}}
+\put(86,253){\colorbox{white}{\makebox(210,21){\sffamily\scriptsize (Reading / Listening)}}}
+\put(630,110){\colorbox{white}{\makebox(132,42){\sffamily\tiny\itshape\shortstack{Response pattern per\\word (channels $\times$ time\\windows/lags)}}}}
+\put(431,528){\colorbox{white}{\makebox(64,30)[l]{\sffamily\fontsize{4.6}{5.2}\selectfont\shortstack[l]{(unconstrained\\context)}}}}
+\put(474,239){\colorbox{white}{\makebox(88,34){\sffamily\tiny\shortstack{The cat chased\\the dog}}}}
+\end{picture}
+\caption{\textbf{Benchmark design}. (A) Different physical systems could share representations at the algorithmic level \citep{marr1982vision}. (B) Training corpus and access to context define four model groups. (C) Counts refer to reading measures and neural datasets. (D) In this neural example, we predict a human representational dissimilarity matrix (RDM) from a model RDM and lexical controls.}
+\label{fig:overview}
+\end{figure*}
+
+Do humans and large language models (LLMs) process language in similar 
+ways? Marr's framework distinguishes three levels of analysis: the 
+computational level (what problem is being solved?), the algorithmic 
+level (what representations and procedures are used?), and the 
+implementational level (how are these computations physically realized?) 
+\citep{marr1982vision}.
+Despite differences in their computational objectives and physical 
+implementation, humans and LLMs may converge at the algorithmic level 
+(Figure~\ref{fig:overview}A).
+
+Two lines of research aim to promote such convergence.
+The first introduces architectural constraints inspired by human working 
+memory, limiting access to previously processed linguistic information 
+\citep{lewisvasishth2005activation,futrell2020lossy}.
+The second introduces developmental constraints by restricting training 
+to child-scale linguistic input, as in the BabyLM Challenge 
+\citep{warstadt2023findings,hu2024secondbabylm}.
+These approaches constrain, respectively, the information available 
+during processing and the linguistic experience from which models learn 
+(Figure~\ref{fig:overview}B).
+
+But do these constraints make language models more human-like?
+Human language processing can be studied through two complementary 
+sources of evidence: behavior and brain activity 
+(Figure~\ref{fig:overview}C).
+Word surprisal predicts human reading difficulty 
+\citep{hale2001probabilistic,levy2008expectation,smithlevy2013effect}, 
+while model representations predict neural responses to language 
+\citep{schrimpf2021neural,caucheteux2022brains}.
+However, a model that better captures human reading difficulty need 
+not better capture neural responses.
+The challenge is therefore to identify constraints that improve both 
+forms of alignment.
+
+To address this challenge, we introduce 
+\textit{\textbf{AKIN}}, a benchmark of 113 language models 
+organized in a $2\times2$ design crossing memory and developmental 
+constraints.
+We evaluate behavioral and neural alignment through a unified framework 
+that compares dissimilarities between linguistic items in models and 
+human data (Figure~\ref{fig:overview}D).
+Such correspondence informs our understanding of the algorithmic level 
+without establishing that humans and models use identical algorithms.
+
+Our contributions are:
+\begin{itemize}
+\setlength{\itemsep}{0pt}
+
+\item \textbf{AKIN.}
+A benchmark of 113 language models across 20 reading-time measures 
+and nine neural datasets.
+
+\item \textbf{Fragility of memory constraint effects.}
+Memory-constrained models tend to exhibit better behavioral alignment 
+but poorer neural alignment. These effects do not consistently emerge 
+when compared with standard Transformers of the same size and training 
+corpus. No tested constraint reliably improves both forms of alignment, 
+even under high cognitive demands.
+
+\item \textbf{A dissociation between behavioral and neural alignment.}
+Larger models exhibit poorer alignment on 18 of 20 behavioral measures 
+but better alignment on all nine neural datasets.
+
+\end{itemize}
+

@@ -1,0 +1,45 @@
+\section{Related Work}
+
+\paragraph{Memory constraints.}
+Several approaches seek to approximate human working-memory limitations 
+in language models.
+Restricting context at inference changes the evidence available to a 
+model \citep{kuribayashi2022context}, whereas training with a constraint 
+allows the model to adapt to its memory limitations
+\citep{timkey2023limited,devarda2024locally,clark2025linear,
+thamma2025humanlike,bu2026staticlinearattentionconstraints}.
+Recency biases favor recent information, hard context windows restrict 
+access to distant tokens, and noisy attention reduces the precision 
+of remembered information \citep{xu2026memory}.
+While previous studies have primarily focused on reading difficulty, 
+we investigate whether these constraints also improve neural alignment.
+
+\paragraph{Developmental constraints.}
+The BabyLM Challenge restricts training to developmentally motivated 
+amounts of linguistic input
+\citep{warstadt2023findings,hu2024secondbabylm}.
+Models trained on small corpora can already capture aspects of human 
+neural responses \citep{hosseini2024artificial}.
+Since training experience and access to context can vary independently, 
+we examine their individual and combined effects.
+
+\paragraph{Behavioral and neural alignment.}
+Although surprisal predicts reading difficulty across languages and 
+experimental paradigms
+\citep{goodkind2018predictive,wilcox2020predictive,wilcox2023testing,
+shain2024large}, better next-word prediction does not necessarily yield 
+better predictions of reading times
+\citep{ohschuler2023twobillion,devarda2023scaling,wilcox2024bigger}.
+In contrast, model representations predict neural responses across 
+recording modalities
+\citep{toneva2019interpreting,schrimpf2021neural,caucheteux2023evidence}, 
+with some correspondence emerging even at initialization 
+\citep{pasquiou2022neural,lin2025vectors}.
+Recent work has identified opposing scaling trends for behavioral 
+and neural alignment within GPT-2 \citep{devarda2026behavioral}, while 
+surprisal from larger models can also predict neural responses more 
+poorly \citep{linschuler2026surprisal}.
+We investigate the generality of these findings across model families 
+and datasets, and whether memory constraints can reconcile behavioral 
+and neural alignment.
+

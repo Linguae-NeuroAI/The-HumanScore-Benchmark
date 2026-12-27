@@ -1,0 +1,238 @@
+\section{Results}
+
+We first examine whether memory and developmental constraints are 
+associated with greater behavioral and neural alignment across the 
+models in our benchmark. We then assess the robustness of memory 
+constraint effects through controlled comparisons with standard 
+Transformers, including under conditions associated with greater 
+cognitive demands. Finally, we examine how model size relates to 
+both forms of alignment and whether the same models can achieve 
+high behavioral and neural alignment.
+
+
+\subsection{Alignment of Cognitively Constrained Models}
+\label{sec:results-pooled}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\textwidth}{!}{\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{All datasets} & \multicolumn{2}{c}{Syntactic load} & \multicolumn{2}{c}{Word frequency} & \multicolumn{2}{c}{Network (rank)} & \multicolumn{2}{c}{One dataset} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}\cmidrule(lr){10-11}
+ & Behavior & Brain & easy & hard & frequent & rare & language & MD & NS SPR & LPP \\
+ & (20) & (9) & (12) & (12) & (10) & (10) & (4) & (4) & (1) & (1) \\
+\midrule
+\csname @@input\endcsname tables/matched_table.tex
+\bottomrule
+\end{tabular}}
+\caption{Effect of each memory constraint in our trained networks (SE below). The first five rows give the difference from standard Transformers of the same size, trained on the Pile. BabyLM and size rows come from the soft fit. Interaction rows give the change in each contrast on BabyLM. The first six and last two columns use normalized scores. Hard and rare pairs contain at least one qualifying word. Network columns use fractional ranks. The last two columns are the two control datasets (NS SPR: Natural Stories self-paced reading; LPP: Le Petit Prince fMRI). Counts give measures per outcome. Stars follow Table~\ref{tab:pooled}, with Holm adjustment over all non-size terms within each fit; significant estimates are in bold.}
+\label{tab:matched}
+\end{table*}
+
+Table~\ref{tab:pooled} compares behavioral and neural alignment 
+across the four model groups at matched model size.
+Memory-constrained models trained outside BabyLM exhibit greater 
+behavioral alignment ($+.028$, SE $.009$) but tend to exhibit 
+poorer neural alignment ($-.083$, SE $.052$) than standard models, 
+although the latter difference is not statistically significant.
+A similar pattern is observed for developmental constraints, 
+with BabyLM models exhibiting greater behavioral alignment 
+($+.073$) but poorer neural alignment ($-.184$).
+Combining memory and developmental constraints does not yield 
+an additional behavioral advantage: the estimated effect of 
+memory constraints within BabyLM models is negative 
+($+.028-.050=-.022$).
+Thus, neither constraint consistently improves both forms 
+of human alignment.
+
+Figure~\ref{fig:pareto}A shows the models that no other model 
+exceeds on both forms of alignment (the Pareto front).
+The behavioral end of the front is occupied by small constrained 
+models (our 125M noisy and ALiBi Transformers and two BabyLM 
+GPT-BERT models), and the neural end by standard models 
+(Mamba, Pythia and RWKV-4, up to 7B parameters).
+On Natural Stories and Le Petit Prince (Figure~\ref{fig:pareto}B), 
+the behavioral end contains only models trained on BabyLM data 
+and the neural end only standard models (GPT-2, Qwen3 and 
+Llama 3.2).
+
+
+These opposing associations are also observed when considering 
+Natural Stories and Le Petit Prince independently 
+(Table~\ref{tab:pooled}, bottom rows).
+Memory-constrained models show a small but significant positive 
+difference on Natural Stories ($+.004$) and poorer alignment with 
+Le Petit Prince ($-.013$), as do data-constrained models 
+($+.012$ and $-.044$, respectively).
+The observed dissociation is therefore not solely attributable 
+to the aggregation of heterogeneous datasets.
+
+Although these comparisons suggest a behavioral advantage 
+of cognitively motivated constraints, the advantage associated 
+with memory constraints is relatively small and sensitive to 
+alternative statistical specifications (Table~\ref{tab:robust}).
+Neither memory effect is significant with a random intercept 
+for model family.
+We therefore examine whether these effects persist under 
+controlled comparisons with standard Transformers of the same 
+size and training corpus.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_where.pdf}
+\caption{\textbf{No constraint improves both forms of alignment under high cognitive demands.} (A) Natural Stories and Podcast pairs containing a word with high integration cost. (B) Median reading and Podcast scores for pairs containing a rare word. Each subset uses its own split-half normalization. (C) Overall reading median against mean percentile rank in the multiple-demand network across four datasets. Circles have the same meaning as in Figure~\ref{fig:pareto}.}
+\label{fig:where}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_scaling.pdf}
+\caption{\textbf{Larger models have lower behavioral alignment and higher neural alignment.} Behavioral alignment (left) and neural alignment (right) 
+as a function of model size across the benchmark. 
+Lines indicate least-squares fits over all models.}
+\label{fig:scaling}
+\end{figure*}
+
+\subsection{Memory Constraint Effects Are Not Robust Across 
+Controlled Comparisons}
+\label{sec:results-matched}
+
+To assess the robustness of the observed memory constraint effects, 
+we compare five memory mechanisms against standard Transformers 
+of the same size and training corpus (Table~\ref{tab:matched}).
+
+The three soft recency biases yield no significant improvement 
+in either form of alignment.
+Taken together, they change behavioral alignment by $+.008$ 
+(95\% CI $[-.002,.018]$) and neural alignment by $+.018$ 
+($[-.042,.079]$).
+These intervals exclude behavioral gains above $.018$ and neural 
+gains above $.079$, which are small next to the fitted differences 
+between our 27M and 125M models ($.047$ and $.27$).
+Noisy attention tends to improve behavioral alignment ($+.019$, 
+$[-.007,.045]$) while reducing neural alignment ($-.163$, 
+$[-.443,.117]$), although neither average effect is significant.
+These opposing effects become more pronounced with model size 
+(both interactions $p<.001$): at 125M parameters, the observed 
+difference from the standard Transformer is $+.047$ in behavioral 
+alignment and $-.347$ in neural alignment.
+Increasing the constraint strength further reduces neural 
+alignment ($-.018$ per penalty level, $p<.001$) without reliably 
+improving behavioral alignment.
+Hard context windows exhibit no detectable effect on neural 
+alignment ($+.006$, $[-.078,.090]$) and tend to reduce behavioral 
+alignment ($-.041$, $[-.084,.001]$, $p=.058$).
+This reduction becomes more pronounced as the receptive field 
+decreases, with each halving reducing behavioral alignment 
+by $.017$ ($[.011,.022]$, $p<.001$).
+
+The same qualitative conclusion holds when considering Natural 
+Stories and Le Petit Prince independently.
+No memory constraint significantly improves alignment with 
+either dataset.
+On Le Petit Prince, noisy attention reduces alignment 
+($-.012$, $p=.012$), and the soft recency biases and hard 
+context windows have no significant effect ($-.004$ and $-.007$, 
+respectively).
+
+Overall, the behavioral advantage observed across memory-constrained 
+model families is not consistently reproduced under controlled 
+comparisons.
+Where a behavioral benefit emerges, as with noisy attention in 
+our largest trained models, it comes at the expense of neural 
+alignment.
+None of the five tested memory mechanisms reliably improves 
+both forms of alignment.
+
+
+
+\subsection{Alignment Under High Cognitive Demands}
+\label{sec:results-where}
+
+Memory constraints may not improve alignment uniformly across 
+linguistic stimuli, but their benefits could emerge under 
+conditions associated with greater cognitive demands.
+We investigate this possibility through three exploratory 
+analyses (Table~\ref{tab:matched}).
+
+First, we examine word pairs containing syntactically costly 
+words, as defined by Dependency Locality Theory 
+\citep{gibson2000dlt}.
+No constraint significantly improves alignment, although 
+noisy attention yields a positive behavioral estimate 
+($+.102$, $p=.054$ after correction).
+Second, we examine pairs containing rare words, whose 
+increased predictability in larger models has been proposed 
+as an explanation for poorer behavioral alignment 
+\citep{ohschuler2023why}.
+No constraint significantly improves alignment, while hard 
+context windows reduce it ($-.113$, $p=.013$).
+Finally, we examine neural alignment within the multiple-demand 
+network, associated with working memory and other demanding 
+tasks \citep{duncan2010multiple,fedorenko2013broad}.
+No constraint significantly improves model rankings within 
+this network.
+Scores in the two networks are highly correlated across models 
+($\rho=.96$ to $.99$; Table~\ref{tab:md}), so this analysis can 
+detect only large network-specific benefits.
+
+Behavioral and neural alignment remain negatively correlated 
+across all three analyses ($\rho=-.79$, $-.76$, and $-.75$, 
+respectively; Figure~\ref{fig:where}).
+Thus, focusing on conditions associated with greater cognitive 
+demands does not resolve the dissociation between behavioral 
+and neural alignment.
+
+
+\subsection{Scaling Dissociates Behavioral and Neural Alignment}
+\label{sec:results-scale}
+
+
+While memory constraints do not consistently improve both forms 
+of human alignment, model size exhibits systematic but opposing 
+associations with behavioral and neural alignment.
+As shown in Figure~\ref{fig:scaling}, parameter count is negatively 
+correlated with behavioral alignment ($\rho=-.82$) but positively 
+correlated with neural alignment ($\rho=+.79$).
+These opposing associations remain when considering only standard 
+models ($\rho=-.89$ and $+.41$, respectively).
+
+This dissociation is consistent across individual datasets 
+(Table~\ref{tab:units}, Figure~\ref{fig:scaling-units}): model size is negatively and significantly 
+associated with alignment on 18 of the 20 reading measures, and 
+positively and significantly associated with alignment on all 
+nine neural datasets.
+The two behavioral exceptions correspond to the task-directed 
+reading conditions of ZuCo: sentiment judgment ($\rho=+.83$) 
+and relation extraction ($\rho=+.10$).
+The same opposing trends are observed on Natural Stories 
+($\rho=-.90$) and Le Petit Prince ($\rho=+.75$) independently.
+The neural trend does not come from the number of predictors 
+in the regression, since every model contributes a single 
+dissimilarity predictor.
+It does not come from the size of the architecture alone either: 
+untrained networks of the same sizes score below 10\% of the 
+trained ones on every neural dataset, and the gain from training 
+increases with size ($\rho=.52$ to $.98$; 
+Appendix~\ref{app:untrained}).
+
+When behavioral and neural alignment are considered jointly 
+(Figure~\ref{fig:pareto}A), no model achieves the highest alignment 
+on both dimensions.
+Across models, behavioral and neural alignment are negatively 
+correlated ($\rho=-.67$).
+This correlation is largely explained by model size: after 
+adjusting for the number of parameters, it is $-.10$ ($p=.29$).
+This dissociation is also observed when considering Natural 
+Stories and Le Petit Prince independently ($\rho=-.76$;
+Figure~\ref{fig:pareto}B).
+
+Together, these findings highlight the challenge of developing 
+language models that simultaneously capture human reading 
+behavior and neural responses: increasing model size is associated 
+with improvements in one dimension of alignment at the expense 
+of the other, and existing memory constraints do not reliably 
+reconcile these opposing trends.
+

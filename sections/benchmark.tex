@@ -1,0 +1,282 @@
+\section{AKIN}
+\label{sec:benchmark}
+
+We design AKIN to assess whether memory and 
+developmental constraints bring language models closer to human 
+language processing, as measured through both behavior and brain 
+activity.
+\subsection{Model Selection and Experimental Design}
+
+We evaluate 113 language models, ranging from 14 million to 66 billion 
+parameters, including 80 publicly available models and 33 models 
+trained in this study (Table~\ref{tab:models}).
+We organize them into four groups in a $2\times2$ design crossing 
+architectural memory constraints ($M$) and developmental data 
+constraints ($D$), as illustrated in Figure~\ref{fig:overview}B.
+
+\paragraph{Standard LLMs ($M=0, D=0$).}
+This group comprises 62 models trained without explicit 
+human-inspired memory constraints or developmental restrictions 
+on training data.
+It includes standard Transformers as well as recurrent and 
+state-space architectures 
+\citep{peng2023rwkv,gu2024mamba,daogu2024transformers}.
+These models serve as a reference for evaluating whether 
+cognitively motivated constraints improve human alignment.
+
+\paragraph{Memory-constrained models ($M=1, D=0$).}
+This group comprises 25 models incorporating architectural 
+mechanisms inspired by human working-memory limitations.
+These mechanisms favor recent tokens, progressively discount 
+earlier information, reduce memory precision, or restrict 
+access to distant context.
+Their training data are not developmentally constrained.
+
+\paragraph{Data-constrained models ($M=0, D=1$).}
+This group comprises 14 models trained on BabyLM, without 
+explicit architectural memory constraints.
+These models allow us to examine whether restricting linguistic 
+experience to child-scale input is associated with greater 
+behavioral and neural alignment.
+
+\paragraph{Memory- and data-constrained models ($M=1, D=1$).}
+This group comprises 12 models combining architectural memory 
+constraints with BabyLM training.
+They allow us to investigate whether the two constraints 
+provide complementary benefits and whether their combination 
+improves both forms of human alignment.
+
+\subsection{Behavioral and Neural Data}
+
+We evaluate human language processing through complementary 
+behavioral and neural measures (Figure~\ref{fig:overview}C).
+All datasets are in English.
+Participant and item counts are provided in 
+Appendix~\ref{app:datasets}.
+
+\paragraph{Behavioral data.}
+We use self-paced reading data from Natural Stories 
+\citep{futrell2021natural}, Brown \citep{smithlevy2013effect}, 
+and UCL \citep{frank2013reading}, together with eye-tracking 
+data from Dundee \citep{kennedy2003dundee}, GECO \citep{cop2017geco}, 
+Provo \citep{luke2018provo}, MECO \citep{siegelman2022meco}, 
+OneStop \citep{berzak2025onestop}, and ZuCo \citep{hollenstein2018zuco}.
+First-pass duration, go-past time, and total reading time are 
+evaluated separately where available, yielding 20 behavioral 
+measures.
+We retain words with valid reading times from at least five 
+participants and exclude the first word of each text.
+
+\paragraph{Neural data.}
+We use nine datasets spanning four recording modalities.
+Three contain continuous recordings during naturalistic story 
+listening: electrocorticography \citep{zada2025podcast}, 
+MEG \citep{gwilliams2022neural}, and EEG 
+\citep{broderick2018electrophysiological}.
+Four fMRI datasets measure responses to isolated sentences 
+\citep{pereira2018toward,tuckute2024driving} or audiobooks 
+\citep{li2022lepetitprince,shain2020fmri}, restricted to the 
+language network (Appendix~\ref{app:continuous}).
+We additionally include two datasets measuring N400 amplitudes 
+at sentence-final words 
+\citep{federmeier2007multiple,hubbard2019downstream}, 
+as released by \citet{szewczyk2022context}.
+
+\paragraph{Dataset-level robustness.}
+To determine whether our findings depend on aggregating heterogeneous 
+datasets, we repeat our analyses on two naturalistic datasets 
+independently: Natural Stories self-paced reading and Le Petit 
+Prince fMRI.
+
+\subsection{Quantifying Human--Model Alignment}
+
+Comparing human alignment across heterogeneous language models poses 
+a methodological challenge: models differ in their representational 
+dimensionality and number of layers. Conventional encoding approaches 
+such as ridge regression therefore involve different numbers of 
+predictors across models and require decisions about which layers 
+to evaluate.
+
+To address this challenge, we adopt a common framework based on 
+representational dissimilarity matrices (RDMs)
+\citep{kriegeskorte2008rsa,abnar2019blackbox}, illustrated in 
+Figure~\ref{fig:overview}D.
+For a dataset containing $N$ linguistic items, each model is 
+represented by an $N\times N$ dissimilarity matrix, irrespective 
+of its architectural depth or width.
+Each model thus contributes a single dissimilarity predictor, 
+ensuring that the dimensionality of the regression problem is 
+identical across models.
+Although word surprisal is already scalar, we extend this framework 
+to behavioral data to evaluate both forms of alignment according 
+to a common principle: whether linguistic items that differ in 
+the model also differ in human data.
+
+\paragraph{Behavioral dissimilarity.}
+For a word $w_i$ consisting of $K_i$ subword tokens, we define 
+its surprisal as
+\begin{equation}
+    S_i = -\sum_{k=1}^{K_i}
+    \log p_{\theta}(t_{i,k}\mid t_{<i,k}),
+\end{equation}
+where $t_{i,k}$ denotes the $k$-th subword token of $w_i$, 
+$t_{<i,k}$ denotes all preceding tokens available to the model, 
+and $\theta$ denotes the model parameters.
+Let $\bar{r}_i$ denote the mean human reading time for word $w_i$.
+For a pair of words $(w_i,w_j)$, we define model and human 
+dissimilarities as
+\begin{align}
+    m_{ij} &= |S_i-S_j|, \\
+    h_{ij} &= |\bar{r}_i-\bar{r}_j|.
+\end{align}
+Computing these dissimilarities across all word pairs yields 
+the corresponding model and behavioral RDMs.
+We sum subword log-probabilities and do not apply the correction 
+for tokenizers with leading whitespace 
+\citep{pimentel2024compute,oh2024leading}.
+
+\paragraph{Neural dissimilarity.}
+Let $\mathbf{z}_i^{(\ell)}$ denote the representation of 
+linguistic item $i$ at layer $\ell$ of a model with $L$ hidden 
+layers.
+Following \citet{timkey2021allbark}, we standardize each 
+feature across items and concatenate the resulting 
+representations across all hidden layers:
+\begin{equation}
+    \mathbf{z}_i =
+    \bigoplus_{\ell=1}^{L}
+    \operatorname{zscore}(\mathbf{z}_i^{(\ell)}),
+\end{equation}
+where $\bigoplus$ denotes vector concatenation.
+This allows us to evaluate architectures with different numbers 
+of layers without selecting a particular layer.
+
+Let $\mathbf{y}_i$ denote the neural response pattern associated 
+with item $i$.
+Model and neural dissimilarities are defined using correlation 
+distance:
+\begin{align}
+    m_{ij} &= 1-\operatorname{corr}(\mathbf{z}_i,\mathbf{z}_j),\\
+    h_{ij} &= 1-\operatorname{corr}(\mathbf{y}_i,\mathbf{y}_j),
+\end{align}
+where $\operatorname{corr}$ denotes Pearson correlation.
+Computing these distances across all item pairs yields the 
+corresponding model and neural RDMs.
+
+We average subword representations within words and word 
+representations within sentences or scan windows, except for 
+Tuckute, where we use the final token, and the N400 datasets, 
+where we use the critical word.
+Dataset-specific processing is described in
+Appendices~\ref{app:implementation}--\ref{app:continuous}.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_pareto_ab.pdf}
+\caption{\textbf{No model has the highest behavioral and neural alignment.}
+(A) Median normalized scores across all behavioral measures and 
+neural datasets.
+(B) Scores on Natural Stories and Le Petit Prince.
+Circles identify Pareto-optimal models, and marker size encodes 
+parameter count.}
+\label{fig:pareto}
+\end{figure*}
+
+\paragraph{Held-out prediction.}
+For each dataset, we predict human dissimilarity $h_{ij}$ from 
+model dissimilarity $m_{ij}$ and a vector of control 
+dissimilarities $c_{ij}$:
+\begin{equation}
+ h_{ij}=\alpha+\boldsymbol{\gamma}^{\top}c_{ij}
+       +\beta m_{ij}+\varepsilon_{ij}.
+\end{equation}
+Control variables capture differences in word length, frequency, 
+and other lexical, temporal, or acoustic properties where relevant 
+(Appendix~\ref{app:rsa}).
+We compare this regression with a baseline excluding $m_{ij}$, 
+thereby quantifying the predictive contribution of model 
+dissimilarities beyond these confounds.
+
+Both regressions are evaluated using five-fold item-level 
+cross-validation \citep{schutt2023statistical}.
+A pair is included in the training set if both items are outside 
+the held-out fold, and in the test set if both are inside.
+For continuous fMRI datasets, folds are defined over runs or 
+stories, and only pairs across runs or stories are considered.
+The model's score is the mean held-out gain in Gaussian log 
+likelihood per pair relative to the baseline.
+
+\paragraph{Noise ceiling and aggregation.}
+To account for differences in reliability across datasets, we 
+compute the same predictive gain between two halves of the 
+participants, averaged over 15 random splits.
+Each model's score is normalized by this split-half reference 
+value.
+The reference uses half of the participants and is not an upper 
+bound, so normalized scores can exceed one.
+We define \emph{behavioral alignment} as the median normalized 
+score across the 20 reading measures, and \emph{neural alignment} 
+as the median normalized score across the nine neural datasets.
+\begin{table*}[t]
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Memory $\beta_M$ & Data $\beta_D$ & $M\times D$ $\beta_{MD}$ & $\log_{10}$ params $\beta_S$ \\
+\midrule
+\csname @@input\endcsname tables/pooled_table.tex
+\bottomrule
+\end{tabular}
+\caption{Normalized score differences (SE) across models. $M$ compares memory mechanisms outside BabyLM, $D$ compares BabyLM with other training among models without $M$, and $M D$ is the interaction. The last column gives the change per tenfold increase in parameters. The bottom rows repeat the comparison on the two control datasets (ordinary least squares). Stars use Holm adjustment within each row for the first three effects and unadjusted tests for size ($^{*}p<.05$, $^{**}p<.01$, $^{***}p<.001$).}
+\label{tab:pooled}
+\end{table*}
+
+\subsection{Assessing the Robustness of Constraint Effects}
+
+\paragraph{Benchmark-level comparisons.}
+We quantify associations between model properties and human 
+alignment using Spearman correlations.
+To estimate the association of memory and developmental constraints 
+with alignment at matched model size, we fit linear mixed-effects 
+models separately for behavioral and neural scores.
+Fixed effects include memory constraint ($M$), developmental 
+constraint ($D$), their interaction, and $\log_{10}$ parameter 
+count, with random intercepts for model and dataset.
+
+\paragraph{Controlled comparisons.}
+To assess the robustness of these associations, we compare each 
+memory mechanism with standard Transformers of the same size 
+and training corpus.
+We fit separate regressions for soft constraints, noisy attention, 
+and hard-window attention.
+For soft constraints, the normalized score $s_{nd}$ of network 
+$n$ on dataset $d$ is modeled as
+\begin{equation}
+\begin{aligned}
+ s_{nd} ={}& \beta_0+\sum_k\beta_k C_{kn}+\beta_D D_n\\
+          &+\sum_k\beta_{kD}C_{kn}D_n+\beta_S\log_{10}P_n\\
+          &+u_d+u_{dk}+u_g+u_n+u_{dm}+\varepsilon_{nd},
+\end{aligned}
+\label{eq:matched}
+\end{equation}
+where $C_{kn}$ indicates whether network $n$ uses mechanism $k$, 
+$D_n$ indicates BabyLM training, and $P_n$ denotes parameter count.
+With the Pile as the reference corpus, $\beta_k$ estimates each 
+mechanism's effect relative to the standard Transformer, and 
+$\beta_{kD}$ its interaction with developmental constraints.
+
+Random intercepts account for dataset ($u_d$), dataset by 
+mechanism ($u_{dk}$), configuration ($u_g$), network ($u_n$), 
+and dataset by matched set ($u_{dm}$), where each matched set 
+is defined by corpus, size, and seed.
+Analogous regressions are fitted for noisy and hard-window 
+attention, omitting developmental terms for the latter.
+We additionally test interactions with model size and the effect 
+of constraint strength (Appendix~\ref{app:implementation}).
+
+We consider a constraint to improve both forms of human alignment 
+when its estimated effect is positive and statistically significant 
+for both behavioral and neural data.
+All tests are two-sided, with Holm correction across non-size 
+terms within each fit, and we report 95\% confidence intervals.
+
