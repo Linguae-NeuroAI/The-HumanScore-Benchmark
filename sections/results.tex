@@ -263,52 +263,49 @@ the cognitive constraint, no memory mechanism raises both Behavioral and
 Neural Similarity. The behavioral advantage of memory-constrained models in
 \S\ref{sec:results-pareto} is therefore not reproduced in minimal pairs.
 
-\subsection{Scaling Dissociates Behavioral and Neural Similarity}
+\subsection{Model Size Has Opposite Effects on Behavioral and Neural Similarity}
 \label{sec:results-scale}
 
+One property was associated with both scores in every analysis above:
+model size (Tables~\ref{tab:pooled} and~\ref{tab:matched}).
+Figure~\ref{fig:scaling} shows this association across the 113 models.
+Larger models have lower Behavioral Similarity ($\rho=-.82$) and higher
+Neural Similarity ($\rho=+.79$). The same holds among standard models alone
+($\rho=-.89$ and $+.41$), and among the Transformers trained for this
+study, which differ in size but share their architecture and training
+procedure ($-.070$ and $+.407$ per tenfold increase in parameters;
+Table~\ref{tab:matched}). It also holds for individual datasets: the
+association with size is negative and significant for 18 of the 20 reading
+measures, and positive and significant for all nine neural datasets
+(Table~\ref{tab:units}; Figure~\ref{fig:scaling-units}). The two exceptions
+are the task-directed reading conditions of ZuCo, in which participants
+judged sentiment or searched for a relation.
 
-While memory constraints do not consistently improve both Behavioral and Neural Similarity, model size exhibits systematic but opposing 
-associations with Behavioral and Neural Similarity.
-As shown in Figure~\ref{fig:scaling}, parameter count is negatively 
-correlated with Behavioral Similarity ($\rho=-.82$) but positively 
-correlated with Neural Similarity ($\rho=+.79$).
-These opposing associations remain when considering only standard 
-models ($\rho=-.89$ and $+.41$, respectively).
+Previous work has attributed the advantage of larger models on neural data
+to the number of features in their embeddings, or to what the untrained
+network already predicts
+\citep{lin2025vectors,alkhamissi-etal-2025-language}. Neither account
+explains the present result. First, our scoring enters each model as a
+single dissimilarity predictor, whatever the dimensionality of its
+embeddings (\S\ref{sec:scoring}). Second, untrained networks have the same
+architecture and dimensionality as the trained ones, yet untrained networks
+of the Pythia family score below 10\% of the trained networks on every
+neural dataset, and the gain from training increases with size
+($\rho=.52$ to $.98$; Appendix~\ref{app:untrained}). The higher Neural
+Similarity of larger models thus reflects what they learn in training.
 
-This dissociation is consistent across individual datasets 
-(Table~\ref{tab:units}, Figure~\ref{fig:scaling-units}): model size is negatively and significantly 
-associated with similarity on 18 of the 20 reading measures, and 
-positively and significantly associated with similarity on all 
-nine neural datasets.
-The two behavioral exceptions correspond to the task-directed 
-reading conditions of ZuCo: sentiment judgment ($\rho=+.83$) 
-and relation extraction ($\rho=+.10$).
-The same opposing trends are observed on Natural Stories 
-($\rho=-.90$) and Le Petit Prince ($\rho=+.75$) independently.
-The neural trend does not come from the number of predictors 
-in the regression, since every model contributes a single 
-dissimilarity predictor.
-It does not come from the size of the architecture alone either: 
-untrained networks of the same sizes score below 10\% of the 
-trained ones on every neural dataset, and the gain from training 
-increases with size ($\rho=.52$ to $.98$; 
-Appendix~\ref{app:untrained}).
-
-When Behavioral and Neural Similarity are considered jointly 
-(Figure~\ref{fig:pareto}A), no model achieves the highest similarity 
-on both dimensions.
-Across models, Behavioral and Neural Similarity are negatively 
-correlated ($\rho=-.67$).
-This correlation is largely explained by model size: after 
-adjusting for the number of parameters, it is $-.10$ ($p=.29$).
-This dissociation is also observed when considering Natural 
-Stories and Le Petit Prince independently ($\rho=-.76$;
-Figure~\ref{fig:pareto}B).
-
-Together, these findings highlight the challenge of developing 
-language models that simultaneously capture human reading 
-behavior and neural responses: increasing model size is associated 
-with improvements in one dimension of similarity at the expense 
-of the other, and existing memory constraints do not reliably 
-reconcile these opposing trends.
-
+Model size also accounts for most of the negative correlation between the
+two scores reported in \S\ref{sec:results-pareto} ($\rho=-.67$): after
+adjusting for the number of parameters, the correlation is $-.10$ (95\% CI
+$[-.28,.09]$, $p=.29$). Across the benchmark, the opposition between
+Behavioral and Neural Similarity thus largely reflects the opposite effects
+of model size.
+% TODO (Boubacar): these two correlations are computed on 110 models: the
+% script (tacl_checks.R) drops the three Ministral-3 models. With all 113
+% models they are -.69 and -.13 (p=.18, 95% CI [-.31,.06]). Why are these
+% three excluded? Either say "110 models" here and in Section 4.1, or report
+% the 113-model values.
+% Note (Yair): the adjusted correlation is not evidence that the two scores
+% are unrelated at a given size: its interval reaches -.28, the correlation
+% is negative in four of five size bands (none significant), and noisy
+% attention at 125M raises one score and lowers the other (Section 4.3).
