@@ -57,21 +57,20 @@ trained, at a cost in Neural Similarity. This suggests, tentatively, that
 human-like behavior depends more on how information in memory degrades than
 on how much context is accessible. For the data constraint, child-scale
 training improved the prediction of reading times for rare words, as
-expected if large models know rare words too well, but it did not raise
-Neural Similarity.
+expected if large models know rare words too well
+(Table~\ref{tab:matched}), but it did not raise Neural Similarity.
 
 \paragraph{Limitations.}
 Our minimal pairs are limited to models of at most 125M parameters and to
 two training corpora; the constraints may act differently in larger models.
-The soft constraints also replace the rotary position embeddings, so these
-comparisons change the positional encoding as well. For noisy attention and
-the hard window, the confidence intervals on Neural Similarity are wide.
-All human datasets are in English. Normalized scores are not bounded by one
-and exceed it on some datasets, so the track scores depend on the use of
-the median. We did not vary the scoring choices (embeddings of the whole
-network, correlation distance), and the untrained networks come from a
-single model family. The analyses of memory load and of the multiple-demand
-network are exploratory.
+The soft constraints also replace the rotary position embeddings. All human
+datasets are in English. Normalized scores are not bounded by one, so the
+track scores depend on the use of the median. We did not vary the scoring
+choices (embeddings of the whole network, correlation distance), and the
+analyses of memory load and of the multiple-demand network are exploratory.
+% Removed for space (can return in the 12-page final version): the wide
+% confidence intervals on Neural Similarity for noisy attention and the hard
+% window; the untrained networks come from a single model family.
 
 \paragraph{Conclusion.}
 In Marr's terms, behavior and brain activity give complementary evidence

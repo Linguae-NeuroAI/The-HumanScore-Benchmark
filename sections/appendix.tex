@@ -23,8 +23,7 @@ All 63 configurations are trained with seeds 1--3, and each soft mechanism on th
 
 \paragraph{Hard window.} Each token attends only to itself and the $N-1$ tokens that precede it. With $L$ layers, a prediction can depend on at most $L(N-1)+1$ tokens, the receptive field of the model. We choose $N$ so that the receptive field is 13, 25 or 49 tokens at every size: $N=7$, 13, 25 with two layers, $N=4$, 7, 13 with four, and $N=2$, 3, 5 with twelve. Hard-window models are trained on the Pile only.
 
-\paragraph{Networks in each comparison.} All 198 networks enter the comparisons of Section~\ref{sec:results-matched}. Each constraint is compared with the standard networks of the same sizes and corpora. The fourth seeds of the soft mechanisms on the Pile have no standard network of the same seed: their matched set contains only constrained networks, and they inform the comparison through the other terms of the regression.
-
+\paragraph{Networks in each comparison.} All 198 networks enter the comparisons of \S\ref{sec:results-matched}. Each constraint is compared with the standard networks of the same sizes and corpora. The fourth seeds of the soft mechanisms on the Pile have no standard network of the same seed: their matched set contains only constrained networks, and they inform the comparison through the other terms of the regression.
 
 \section{Datasets}
 \label{app:datasets}
@@ -49,6 +48,8 @@ Counts below give participants followed by eligible items. Ranges reflect differ
 \paragraph{Pooling of embeddings.} Subword representations are averaged within words, and word representations within sentences or scan windows, except for Tuckute, where we use the final token, and the N400 datasets, where we use the critical word.
 
 \paragraph{Feature extraction.} All model weights are frozen. We use single precision up to 3.3 billion parameters and bfloat16 above that size, and overlapping windows for texts that exceed the context length. Preprocessing, response folds and control features are the same for all models.
+
+\paragraph{Untrained networks.} For ten Pythia-deduped sizes (14M to 12B), we score the released step-zero checkpoints with the same feature and scoring pipeline as the trained networks (Table~\ref{tab:untrained}).
 
 \paragraph{Statistical analysis.}
 We analyze the scores at two levels: across all 113 models, and within 
@@ -135,7 +136,6 @@ The MD analyses of Section~\ref{sec:results-where} use the four neural datasets 
 
 \paragraph{MD units.} \emph{Pereira}: the voxels of the MD regions in the atlas released with the dataset \citep{pereira2018toward}, concatenated over participants as for the language voxels, separately for the two passage sets; a model's score is the mean over the two sets. \emph{Le Petit Prince}: the voxels with probability $\geq.1$ in the probabilistic MD atlas of the online supplement to \citet{lipkin2022probabilistic} \citep{lipkin2023mdtom}, outside the language atlas, concatenated over all participants as for the language network. \emph{Natural Stories}: the participant-averaged profile over the 20 MD regions released with the dataset. \emph{Podcast}: the word-responsive electrodes not assigned to a language region that lie within 10\,mm of a voxel with probability $\geq.1$ in the same MD atlas (58 electrodes in 9 participants). All other choices (model RDM, confounds, folds, pairs, split-half ceiling) are those of the language network of the same dataset.
 
-
 \paragraph{Ranking.}
 Within each dataset and region set, we rank the 198 trained networks by raw score and express ranks as fractions of the sample size. The cross-network Spearman correlations are computed separately among the benchmark models with both scores.
 
@@ -148,24 +148,49 @@ Within each dataset and region set, we rank the 198 trained networks by raw scor
 
 \paragraph{Scoring.} Pairs of words are \emph{easy--easy} (or \emph{frequent--frequent}) when both words are in the undemanding class, and \emph{any-hard} (or \emph{any-rare}) when at least one is in the demanding class. The RDM regression is refitted within each kind of pair, with the same folds, and the result is divided by a split-half ceiling computed on the same pairs. A measure enters the regressions of Table~\ref{tab:matched} if the demanding class has at least 250 words and the ceilings of both kinds of pairs are stable across splits (coefficient of variation below 0.5).
 
+% ---------------------------------------------------------------------------
+% TACL appendix rules (announcement of March 2024): Category 1, details needed
+% for replication, up to 5 pages (Sections A-G above); Category 2,
+% complementary tables and figures that are referred to from the main text,
+% up to 3 pages, with no free text (this section). Keep each part within its
+% limit. The per-dataset scaling figure (fig:scaling-units) was removed for
+% space and is in _attic/removed_from_appendix.tex.
+\clearpage
+\onecolumn
+\section{Complementary Results}
+\label{app:results}
 
-
-\section{Illustration on Two Datasets}
-\label{app:two}
-To illustrate the main results on familiar data, we repeat the analyses of \S\ref{sec:results-pareto} with one widely studied dataset for each track: Natural Stories self-paced reading \citep{futrell2021natural} and Le Petit Prince fMRI \citep{li2022lepetitprince}. The same pattern holds (Figure~\ref{fig:pareto-two}; Table~\ref{tab:pooled-two}): the behavioral end of the Pareto front contains only models trained on BabyLM data, the neural end only standard models, and the effects of both constraints and of model size keep their signs.
-
-\begin{figure}[t]
+\noindent
+\begin{minipage}[t]{0.40\textwidth}
+\vspace{0pt}
+\begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_pareto_b.pdf}
+\includegraphics[width=\linewidth]{figures/fig_pareto_b.pdf}
 \caption{\textbf{The Pareto Front on One Dataset for Each Track.} As Figure~\ref{fig:pareto}, with the normalized scores on Le Petit Prince fMRI (horizontal) and Natural Stories self-paced reading (vertical). \textit{The behavioral end of the front contains only models trained on BabyLM data, and the neural end only standard models.}}
 \label{fig:pareto-two}
 \end{figure}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.56\textwidth}
+\vspace{0pt}
+\begin{table}[H]
+\centering
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Memory $\beta_M$ & Data $\beta_D$ & $M\times D$ $\beta_{MD}$ & $\log_{10}$ params $\beta_S$ \\
+\midrule
+\csname @@input\endcsname tables/pooled_table_main.tex
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Which Model Properties Predict Behavioral and Neural Similarity?} Regression coefficients (SE) across the 113 models. $\beta_M$: memory-constrained versus standard models; $\beta_D$: data-constrained versus standard models; $\beta_{MD}$: interaction between the two constraints; $\beta_S$: change per tenfold increase in parameters. Stars use Holm adjustment within each row for the first three effects and unadjusted tests for size ($^{*}p<.05$, $^{**}p<.01$, $^{***}p<.001$). \textit{Both constraints are associated with higher Behavioral Similarity but not with higher Neural Similarity; model size shows the reverse.}}
+\label{tab:pooled}
+\end{table}
 
-\begin{table}[t]
+\begin{table}[H]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
-\resizebox{\columnwidth}{!}{\begin{tabular}{@{}lcccc@{}}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccc@{}}
 \toprule
  & $\beta_M$ & $\beta_D$ & $\beta_{MD}$ & $\beta_S$ \\
 \midrule
@@ -175,12 +200,25 @@ To illustrate the main results on familiar data, we repeat the analyses of \S\re
 \caption{\textbf{Model Properties and Scores on One Dataset for Each Track.} As Table~\ref{tab:pooled}, for Natural Stories self-paced reading and Le Petit Prince fMRI (ordinary least squares).}
 \label{tab:pooled-two}
 \end{table}
+\end{minipage}
 
-\section{Untrained Networks}
-\label{app:untrained}
-For ten Pythia-deduped sizes (14M to 12B) we score the released step-zero checkpoints with the same feature and scoring pipeline as the trained networks (Table~\ref{tab:untrained}). On every neural dataset the untrained median is less than 10\% of the trained one, and the trained score minus the initial score correlates positively with size ($.52$ to $.98$). The association of size with neural scores is thus an association with what training adds.
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Behavior} & \multicolumn{2}{c}{Brain} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Variant & Models & Memory & Data & Memory & Data \\
+\midrule
+\csname @@input\endcsname tables/robust_table.tex
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Robustness of the Regression Across Models.} Alternative specifications for Table~\ref{tab:pooled}. Coefficients (SE) for the memory constraint among models not trained on BabyLM data, and for the data constraint among models without a memory constraint. Stars use unadjusted tests at the thresholds in Table~\ref{tab:pooled}, which uses Holm adjustment; this is why some stars of the first row differ from those of Table~\ref{tab:pooled}. \textit{The behavioral advantage of memory-constrained models is not significant in four of the five alternative specifications, whereas the effects of the data constraint keep their sign and significance.}}
+\label{tab:robust}
+\end{table}
 
-\begin{table*}[t]
+\begin{table}[H]
 \begin{minipage}[t]{.42\textwidth}
 \centering
 \footnotesize
@@ -206,58 +244,12 @@ Dataset & Trained & Untrained & Trained & Untrained & Difference \\
 \csname @@input\endcsname tables/untrained_table.tex
 \bottomrule
 \end{tabular}}
-\caption{\textbf{Trained and Untrained Networks on the Neural Datasets.} Pythia-deduped networks after training and at initialization (step 0), on the nine neural datasets. Median normalized score over the ten sizes; Spearman correlation with model size of the trained score, the untrained score, and their difference. \textit{Untrained networks score far below trained ones on every dataset, and the gain from training increases with model size.}}
+\caption{\textbf{Trained and Untrained Networks on the Neural Datasets.} Pythia-deduped networks after training and at initialization (step 0), on the nine neural datasets. Median normalized score over the ten sizes; Spearman correlation with model size of the trained score, the untrained score, and their difference. \textit{On every dataset, the untrained median is below 10\% of the trained one, and the gain from training increases with model size ($\rho=.52$ to $.98$).}}
 \label{tab:untrained}
 \end{minipage}
-\end{table*}
+\end{table}
 
-
-
-
-\clearpage
-\begin{table*}[p]
-\centering\footnotesize
-\begin{tabular}{@{}lccccc@{}}
-\toprule
- & Ceiling & Median & Max & $\rho$ size, all & $\rho$ size, standard \\
-\midrule
-\csname @@input\endcsname tables/units_table.tex
-\bottomrule
-\end{tabular}
-\caption{\textbf{Results for Each Behavioral Measure and Neural Dataset.} Ceiling: split-half gain in log-likelihood per pair ($\times 10^{-3}$). Median and maximum of the normalized score over models; Spearman correlation of the score with model size across all models and across the standard models only. $^{*}$: $p<.05$ after Holm correction within reading measures and within neural datasets. \textit{Larger models have lower scores on 18 of the 20 behavioral measures and higher scores on all nine neural datasets.}}
-\label{tab:units}
-\end{table*}
-
-\begin{table*}[p]
-\centering
-\footnotesize\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccc@{}}
-\toprule
- & & \multicolumn{2}{c}{Behavior} & \multicolumn{2}{c}{Brain} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Variant & Models & Memory & Data & Memory & Data \\
-\midrule
-\csname @@input\endcsname tables/robust_table.tex
-\bottomrule
-\end{tabular}}
-\caption{\textbf{Robustness of the Regression Across Models.} Alternative specifications for Table~\ref{tab:pooled}. Coefficients (SE) for the memory constraint among models not trained on BabyLM data, and for the data constraint among models without a memory constraint. Stars use unadjusted tests at the thresholds in Table~\ref{tab:pooled}, which uses Holm adjustment; this is why some stars of the first row differ from those of Table~\ref{tab:pooled}. \textit{The behavioral advantage of memory-constrained models is not significant in four of the five alternative specifications, whereas the effects of the data constraint keep their sign and significance.}}
-\label{tab:robust}
-\end{table*}
-
-\begin{figure*}[p]
-\centering
-\includegraphics[width=.93\textwidth]{figures/fig_scaling_reading.pdf}
-
-\vspace{.6em}
-\includegraphics[width=.93\textwidth]{figures/fig_scaling_brain.pdf}
-% TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
-% labels read "Behavioral Similarity" / "Neural Similarity" (the script is
-% already updated; the PDF still says "alignment").
-\caption{\textbf{The Effect of Model Size on Each Behavioral Measure and Neural Dataset.} Normalized score of each model against its number of parameters, for the 20 behavioral measures (top) and the nine neural datasets (bottom). Lines are least-squares fits on the logarithm of the number of parameters. $\rho$: Spearman correlation with model size, with stars as in Table~\ref{tab:units}. \textit{Larger models have lower scores on almost every behavioral measure and higher scores on every neural dataset.}}
-\label{fig:scaling-units}
-\end{figure*}
-
-\begin{table*}[p]
+\begin{table}[H]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2.4pt}
@@ -273,9 +265,9 @@ Variant & Models & Memory & Data & Memory & Data \\
 \end{tabular}}
 \caption{\textbf{Minimal-Pair Comparisons of Constrained and Standard Transformers.} Each of the first five rows gives the difference in score (SE below) between Transformers with one memory mechanism and standard Transformers of the same size, trained on the Pile. The BabyLM row gives the effect of training on BabyLM data and the last row the change per tenfold increase in parameters, both from the fit for the soft constraints; the interaction rows give the change in each memory effect under BabyLM training. Columns give the two track scores, their versions for low and high working-memory load (easy, hard) and long-term-memory load (frequent, rare), the language and multiple-demand (MD) networks, and one dataset for each track (NS SPR: Natural Stories self-paced reading; LPP: Le Petit Prince fMRI). Hard and rare pairs contain at least one qualifying word. Network columns use fractional ranks, all other columns normalized scores. Counts give measures per column. Stars follow Table~\ref{tab:pooled}, with Holm adjustment over all non-size terms within each fit; significant estimates are in bold. \textit{No memory mechanism significantly raises both scores under any definition.}}
 \label{tab:matched}
-\end{table*}
+\end{table}
 
-\begin{table*}[p]
+\begin{table}[H]
 \centering
 \scriptsize
 \setlength{\tabcolsep}{2.4pt}
@@ -292,5 +284,17 @@ Variant & Models & Memory & Data & Memory & Data \\
 % as in the other captions.
 \caption{\textbf{Effects of Model Size and Constraint Strength in Minimal Pairs.} Additional effects in the networks trained for this study (SE below), with columns, stars and bold as in Table~\ref{tab:matched}. Row 1: average effect of the three soft constraints on the Pile. Rows 2 and 4: difference between constrained and standard networks in the change of score per tenfold increase in parameters. Row 3: change in score per penalty level, among networks with noisy attention. Row 5: change in score when the window doubles, among hard-window networks. Appendix~\ref{app:implementation} explains each row.}
 \label{tab:dose}
-\end{table*}
+\end{table}
 
+\begin{table}[H]
+\centering\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & Ceiling & Median & Max & $\rho$ size, all & $\rho$ size, standard \\
+\midrule
+\csname @@input\endcsname tables/units_table.tex
+\bottomrule
+\end{tabular}
+\caption{\textbf{Results for Each Behavioral Measure and Neural Dataset.} Ceiling: split-half gain in log-likelihood per pair ($\times 10^{-3}$). Median and maximum of the normalized score over models; Spearman correlation of the score with model size across all models and across the standard models only. $^{*}$: $p<.05$ after Holm correction within reading measures and within neural datasets. \textit{Larger models have lower scores on 18 of the 20 behavioral measures and higher scores on all nine neural datasets.}}
+\label{tab:units}
+\end{table}

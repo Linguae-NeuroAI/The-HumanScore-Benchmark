@@ -16,7 +16,7 @@ H = Path(__file__).resolve().parent
 G = {"std": "#2F6FD0", "mem": "#C8452F", "dat": "#3E9B4F", "both": "#7B55C7"}
 GREY, LG = "#6B6B6B", "#C9C9C9"
 MODEL, HUMAN, HUMAN_TXT = "#12808F", "#D9791A", "#A85A0B"
-FW, FH = 7.1, 5.9          # inches: full page width
+FW, FH = 7.1, 5.45          # inches: full page width
 WORDS = ["the", "cat", "chased", "dog"]
 
 
@@ -172,9 +172,9 @@ def draw():
         matrix(XH, y + 0.012, MW, 12 if kind == "bars" else 22, HUMAN)
         arrow(C, (0.268, y + HH / 2), (XM - 0.01, y + HH / 2))
         arrow(C, (0.765, y + HH / 2), (XH + MW + 0.01, y + HH / 2))
-        arrow(C, (XM + MW + 0.015, y + HH / 2 + 0.02), (XH - 0.015, y + HH / 2 + 0.02), lw=1.4, ms=9)
-        C.text(0.515, y + HH / 2 + 0.055, "predicts?", fontsize=7, ha="center", va="bottom")
-        C.text(0.515, y + HH / 2 - 0.037, score, fontsize=8, fontweight="bold", ha="center", va="top", linespacing=0.95)
+        arrow(C, (XM + MW + 0.015, y + HH / 2 + 0.05), (XH - 0.015, y + HH / 2 + 0.05), lw=1.4, ms=9)
+        C.text(0.515, y + HH / 2 + 0.08, "predicts?", fontsize=7, ha="center", va="bottom")
+        C.text(0.515, y + HH / 2 + 0.01, score, fontsize=8, fontweight="bold", ha="center", va="top", linespacing=0.95)
         for xx, (l1, l2), col in [(XM + MW / 2, mlab, MODEL), (XH + MW / 2, hlab, HUMAN_TXT)]:
             C.text(xx, y - 0.04, l1, fontsize=7, ha="center", va="center", color=col)
             C.text(xx, y - 0.09, l2, fontsize=7, ha="center", va="center", color=GREY)

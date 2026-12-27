@@ -97,7 +97,7 @@ def pareto(which="all"):
         W = B[B.dataset.isin(["lpp_fmri", "naturalstories_spr"])].pivot_table(index="model_id", columns="dataset", values="score_norm")
         P = W.dropna().rename(columns={"lpp_fmri": "x", "naturalstories_spr": "y"}).join(meta)
         xl, yl = "Normalized score, Le Petit Prince fMRI", "Normalized score, Natural Stories SPR"
-    fig, ax = plt.subplots(figsize=(3.4, 3.75), layout="constrained")
+    fig, ax = plt.subplots(figsize=(3.4, 3.3), layout="constrained")
     sz = 9 + 20 * (np.log10(P.n_params) - 7).clip(lower=0)
     for g, (name, col, mk) in GROUPS.items():
         m = P.group == g
@@ -118,7 +118,7 @@ def pareto(which="all"):
 
 def scaling():
     B, C, meta = load(); style()
-    fig, axes = plt.subplots(1, 2, figsize=(3.4, 2.15), layout="constrained")
+    fig, axes = plt.subplots(1, 2, figsize=(3.4, 2.0), layout="constrained")
     info = {}
     for ax, a, lab, let in zip(axes, ("reading", "brain"), ("Behavioral Similarity", "Neural Similarity"), "AB"):
         q = C.dropna(subset=[a])

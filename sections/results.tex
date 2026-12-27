@@ -1,39 +1,12 @@
 \section{Results}
 
-\begin{table*}[t]
-\centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
- & Memory $\beta_M$ & Data $\beta_D$ & $M\times D$ $\beta_{MD}$ & $\log_{10}$ params $\beta_S$ \\
-\midrule
-\csname @@input\endcsname tables/pooled_table_main.tex
-\bottomrule
-\end{tabular}
-\caption{\textbf{Which Model Properties Predict Behavioral and Neural Similarity?} Regression coefficients (SE) across the 113 models. $\beta_M$: memory-constrained versus standard models; $\beta_D$: data-constrained versus standard models; $\beta_{MD}$: interaction between the two constraints; $\beta_S$: change per tenfold increase in parameters. Stars use Holm adjustment within each row for the first three effects and unadjusted tests for size ($^{*}p<.05$, $^{**}p<.01$, $^{***}p<.001$). \textit{Both constraints are associated with higher Behavioral Similarity but not with higher Neural Similarity; model size shows the reverse.}}
-\label{tab:pooled}
-\end{table*}
-
-We evaluated the 113 models on the two tracks of AKIN. We first compare
-all models on Behavioral and Neural Similarity jointly, and find that no
-model, and in particular no cognitively constrained model, obtains the
-highest score on both (\S\ref{sec:results-pareto}). We then ask whether an
-advantage of constrained models might be hidden by the way the scores are
-computed. Differences between constrained and standard models might show
-only where the load on memory is high: on working memory, which the memory
-constraints target, or on long-term memory, which depends on the amount of
-training data. They might also show only in brain regions associated with
-domain-general working memory, in place of the language network
-(\S\ref{sec:results-where}). Next, because the models in the benchmark
-differ from one another in many respects at once, we conduct a controlled,
-minimal-pair analysis on a subset of the models: Transformers that we
-trained so that a constrained model and its standard counterpart differ
-only in the constraint (\S\ref{sec:results-matched}). Finally, we show that
-model size has opposite effects on the two scores: larger models are more
-similar to the brain and less similar to behavior
-(\S\ref{sec:results-scale}). This dissociation poses a challenge for
-cognitively constrained models, which would have to improve both scores at
-once.
+We first compare all models on Behavioral and Neural Similarity jointly,
+across the benchmark and in minimal pairs (\S\ref{sec:results-pareto}). We
+then ask whether an advantage of constrained models appears where the load
+on memory is high, or in brain regions associated with domain-general
+working memory (\S\ref{sec:results-where}). Finally, we show that model
+size has opposite effects on the two scores, a dissociation that poses a
+challenge for cognitively constrained models (\S\ref{sec:results-scale}).
 
 \begin{figure}[t]
 \centering
@@ -70,7 +43,7 @@ constrained model.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_where.pdf}
+\includegraphics[width=\textwidth,trim=9 9 0 6,clip]{figures/fig_where.pdf}
 % TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
 % labels read "Behavioral Similarity" / "Neural Similarity" (the script is
 % already updated; the PDF still says "alignment").
@@ -103,7 +76,36 @@ both tracks.
 
 The same pattern holds when each track is reduced to one widely studied
 dataset, Natural Stories self-paced reading and Le Petit Prince fMRI
-(Appendix~\ref{app:two}).
+(Figure~\ref{fig:pareto-two}; Table~\ref{tab:pooled-two}).
+
+\paragraph{Minimal pairs.}
+\label{sec:results-matched}
+These differences between groups do not isolate the effect of a constraint:
+the groups also differ in architecture, training corpus, and training
+procedure, and the behavioral advantage of memory-constrained models is not
+robust to the statistical specification (Table~\ref{tab:robust}). We
+therefore compare minimal pairs among the Transformers trained for this
+study: a constrained network and a standard one of the same size, trained
+on the same corpus, so that the two differ only in the cognitive constraint
+(Table~\ref{tab:matched}). The three soft constraints change neither score
+(Behavioral Similarity $+.008$, 95\% CI $[-.002,.018]$; Neural Similarity
+$+.018$, $[-.042,.079]$). The hard window does not change Neural Similarity
+and tends to lower Behavioral Similarity ($-.041$, $[-.084,.001]$). Noisy
+attention has no significant effect on average; in the largest networks, it
+raises Behavioral Similarity ($+.047$) and lowers Neural Similarity
+($-.347$). Neither stronger noise nor a shorter window improves the scores
+(Table~\ref{tab:dose}), and the same holds under the alternative
+definitions examined in \S\ref{sec:results-where}. No memory mechanism thus raises both scores, and
+the behavioral advantage of memory-constrained models is not reproduced
+when only the constraint varies.
+% TODO (Boubacar): please confirm the direction of the hard-window effect
+% (shorter window, lower Behavioral Similarity; the previous text gave
+% -.017 per halving, CI [.011,.022], p<.001), and that the five strength
+% levels of noisy attention are best called "noise levels" (previous text:
+% -.018 Neural Similarity per "penalty level", p<.001; now only in Table dose).
+% TODO (Boubacar): the BabyLM effect is +.078 on rare words and +.031 on
+% frequent words (Table 2). Can the difference between the two be tested
+% directly?
 
 \subsection{No Advantage Under High Memory Load or in the Multiple-Demand Network}
 \label{sec:results-where}
@@ -176,61 +178,6 @@ advantage in \S\ref{sec:results-pareto} is therefore not explained by
 averaging over words with a low memory load, or by the choice of the
 language network.
 
-\subsection{Memory Constraints Bring No Reliable Advantage in Minimal-Pair Comparisons}
-\label{sec:results-matched}
-
-The behavioral advantage of memory-constrained models in
-\S\ref{sec:results-pareto} is small, and it is a difference between groups
-of models that also differ in architecture, training corpus, and training
-procedure. It is not robust either: it is no longer significant when models
-of the same family share a random intercept ($+.024$, SE $.014$;
-Table~\ref{tab:robust}). To test whether a constraint by itself changes the
-scores, we turn to the Transformers trained for this study, which form
-minimal pairs: a constrained network and a standard Transformer of the same
-size, trained on the same corpus with the same procedure, so that the two
-differ only in the cognitive constraint. We test the five memory mechanisms
-of \S\ref{sec:models} in three sets: the three soft constraints (ALiBi,
-stick-breaking attention, and the forgetting gate), noisy attention, and
-the hard window (Table~\ref{tab:matched}; Appendix~\ref{app:implementation}).
-
-None of the three soft constraints significantly changes either score.
-Taken together, they change Behavioral Similarity by $+.008$ (95\% CI
-$[-.002,.018]$) and Neural Similarity by $+.018$ ($[-.042,.079]$); any gain
-is thus smaller than $.018$ and $.079$, respectively, which is little next
-to the differences between the 27M and 125M networks ($.047$ and $.27$).
-Noisy attention has no significant effect on average, but its effects grow
-with model size (both interactions $p<.001$): at 125M parameters, it raises
-Behavioral Similarity by $.047$ and lowers Neural Similarity by $.347$. It
-is the only mechanism with a behavioral benefit, and this benefit comes
-with a loss in Neural Similarity. The hard window does not change Neural
-Similarity ($+.006$, $[-.078,.090]$) and tends to lower Behavioral
-Similarity ($-.041$, $[-.084,.001]$), the more so the shorter the window
-(Table~\ref{tab:dose}).
-% TODO (Boubacar): please confirm the direction of the hard-window effect
-% (shorter window, lower Behavioral Similarity; the previous text gave
-% -.017 per halving, CI [.011,.022], p<.001), and that the five strength
-% levels of noisy attention are best called "noise levels" (previous text:
-% -.018 Neural Similarity per "penalty level", p<.001; now only in Table dose).
-
-The conclusions are the same under the three alternative definitions of
-\S\ref{sec:results-where}, and for Natural Stories and Le Petit Prince
-taken alone: no memory constraint significantly raises either score
-(Table~\ref{tab:matched}). The same networks also give a minimal-pair
-estimate of the data constraint, by comparing standard Transformers trained
-on BabyLM data and on the Pile. Over all datasets, its effect is not
-significant on either score ($+.019$, SE $.007$, and $-.061$, SE $.032$).
-On rare words, however, BabyLM training raises the behavioral score
-($+.078$), in line with the reasoning of \S\ref{sec:results-where} on
-long-term memory.
-% TODO (Boubacar): the BabyLM effect is +.078 on rare words and +.031 on
-% frequent words (Table 2). Can the difference between the two be tested
-% directly?
-
-In summary, when a constrained model and a standard model differ only in
-the cognitive constraint, no memory mechanism raises both Behavioral and
-Neural Similarity. The behavioral advantage of memory-constrained models in
-\S\ref{sec:results-pareto} is therefore not reproduced in minimal pairs.
-
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_scaling_col.pdf}
@@ -257,11 +204,11 @@ regression over all datasets; Table~\ref{tab:matched}).
 % Pile: mean over datasets .487 (27M) > .439 (125M), but median .345 (27M) <
 % .361 (125M), which is why the 125M networks are at the behavioral end of
 % Figure 2A. Likewise BabyLM vs Pile (standard, same size): mean +.006 to
-% +.027, median -.020 to -.043. Sections 4.3 and 4.4 quote the regression
+% +.027, median -.020 to -.043. Sections 4.1 (minimal pairs) and 4.3 quote the regression
 % numbers as effects on Behavioral Similarity. Which should the text report? It also holds for individual datasets: the
 association with size is negative and significant for 18 of the 20 reading
 measures, and positive and significant for all nine neural datasets
-(Table~\ref{tab:units}; Figure~\ref{fig:scaling-units}). The two exceptions
+(Table~\ref{tab:units}). The two exceptions
 are the task-directed reading conditions of ZuCo, in which participants
 judged sentiment or searched for a relation.
 
@@ -275,7 +222,7 @@ embeddings (\S\ref{sec:scoring}). Second, untrained networks have the same
 architecture and dimensionality as the trained ones, yet untrained networks
 of the Pythia family score below 10\% of the trained networks on every
 neural dataset, and the gain from training increases with size
-($\rho=.52$ to $.98$; Appendix~\ref{app:untrained}). The higher Neural
+($\rho=.52$ to $.98$; Table~\ref{tab:untrained}). The higher Neural
 Similarity of larger models thus reflects what they learn in training.
 
 Model size also accounts for most of the negative correlation between the
@@ -297,4 +244,4 @@ effects cannot be separated from those of the quality of the language model.
 % Note (Yair): the adjusted correlation is not evidence that the two scores
 % are unrelated at a given size: its interval reaches -.28, the correlation
 % is negative in four of five size bands (none significant), and noisy
-% attention at 125M raises one score and lowers the other (Section 4.3).
+% attention at 125M raises one score and lowers the other (minimal pairs, Section 4.1).
