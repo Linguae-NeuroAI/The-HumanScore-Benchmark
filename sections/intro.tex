@@ -96,13 +96,15 @@ reading and eye tracking.
 In the \textit{neural} track, human neural activity is predicted from
 the model's internal \textit{embeddings}, in nine datasets spanning fMRI, MEG,
 EEG, and intracranial recordings.
-Both tracks are scored with representational similarity analysis
-\citep{kriegeskorte2008rsa}, which compares the dissimilarities between
-linguistic items in the model with those in the human data
-(Figure~\ref{fig:overview}D).
-Because this second-order comparison does not depend on the
-dimensionality of the embeddings, models of any size and architecture
+The \textit{neural} track is scored with representational similarity 
+analysis \citep{kriegeskorte2008rsa}, which compares the dissimilarities 
+between linguistic items in the model's embeddings with those in the 
+neural data (Figure~\ref{fig:overview}D).
+Because this second-order comparison does not depend on the 
+dimensionality of the embeddings, models of any size and architecture 
 can be evaluated in the same way.
+The \textit{behavioral} track applies the same procedure to differences 
+in surprisal and in reading times.
 
 Our main finding is that no cognitively constrained model outperforms 
 standard language models on both tracks.

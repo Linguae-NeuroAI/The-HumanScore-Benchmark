@@ -1,50 +1,89 @@
 \section{AKIN}
 \label{sec:benchmark}
 
-We design AKIN to assess whether memory and 
-developmental constraints bring language models closer to human 
-language processing, as measured through both behavior and brain 
-activity.
-\subsection{Model Selection and Experimental Design}
+AKIN evaluates language models on two tracks, behavioral and neural, 
+which share one evaluation procedure: a cross-validated regression on 
+pairwise dissimilarities between linguistic items, normalized by a 
+split-half reference.
+\subsection{Models and Design}
 
-We evaluate 113 language models, ranging from 14 million to 66 billion 
-parameters, including 80 publicly available models and 33 models 
-trained in this study (Table~\ref{tab:models}).
-We organize them into four groups in a $2\times2$ design crossing 
-architectural memory constraints ($M$) and developmental data 
-constraints ($D$), as illustrated in Figure~\ref{fig:overview}B.
+AKIN comprises 113 language models, from 14 million to 66 billion 
+parameters, organized in a $2\times2$ design crossing memory constraints 
+($M$) with data constraints ($D$) 
+(Figure~\ref{fig:overview}B; Table~\ref{tab:models}).
+Of these, 80 are publicly available and 33 were trained for this study.
 
-\paragraph{Standard LLMs ($M=0, D=0$).}
-This group comprises 62 models trained without explicit 
-human-inspired memory constraints or developmental restrictions 
-on training data.
-It includes standard Transformers as well as recurrent and 
-state-space architectures 
-\citep{peng2023rwkv,gu2024mamba,daogu2024transformers}.
-These models serve as a reference for evaluating whether 
-cognitively motivated constraints improve human alignment.
+We trained these 33 models to allow controlled comparisons.
+Publicly available models differ from one another in many ways at once 
+(size, architecture, training corpus, tokenizer, training procedure), 
+and the four groups differ in size: standard models reach 66 billion 
+parameters, memory-constrained models 7 billion, and BabyLM models 
+125 million.
+A difference between groups therefore cannot be attributed to a 
+constraint alone.
+We thus trained a standard Transformer and five memory-constrained 
+variants at three sizes (27, 46, and 125 million parameters), on the 
+Pile \citep{gao2020pile} and on the BabyLM corpus, so that each 
+constrained model has a standard counterpart of the same size and 
+training corpus.
+% TODO (Boubacar): state which BabyLM corpus we train on (10M or 100M 
+% words), and whether the eleven public BabyLM submissions and baselines 
+% all come from the same track.
+Each mechanism is implemented as originally proposed; for the three 
+soft constraints, this means that the mechanism replaces the rotary 
+position embeddings of the standard model.
+Each of the 33 models is an average over at least three random seeds 
+and, for the two mechanisms with an adjustable strength, over the 
+strength levels we trained (198 networks in total; 
+Appendix~\ref{app:models}).
 
-\paragraph{Memory-constrained models ($M=1, D=0$).}
-This group comprises 25 models incorporating architectural 
-mechanisms inspired by human working-memory limitations.
-These mechanisms favor recent tokens, progressively discount 
-earlier information, reduce memory precision, or restrict 
-access to distant context.
-Their training data are not developmentally constrained.
+\paragraph{Standard models ($M=0$, $D=0$; 62 models).}
+These models impose no cognitively motivated constraint on memory for 
+earlier context: they neither restrict access to it nor degrade the 
+information retained.
+They are trained on large corpora.
+They include Transformers (GPT-2, GPT-Neo, OPT, Pythia, Llama, 
+Ministral, OLMo, Qwen) as well as recurrent and state-space 
+architectures (RWKV-4, Mamba) 
+\citep{peng2023rwkv,gu2024mamba,daogu2024transformers}, and serve as 
+the reference against which constrained models are compared.
 
-\paragraph{Data-constrained models ($M=0, D=1$).}
-This group comprises 14 models trained on BabyLM, without 
-explicit architectural memory constraints.
-These models allow us to examine whether restricting linguistic 
-experience to child-scale input is associated with greater 
-behavioral and neural alignment.
+\paragraph{Memory-constrained models ($M=1$, $D=0$; 25 models).}
+These models constrain memory for earlier context in one of five ways, 
+by biasing attention toward recent tokens, by degrading the precision 
+of retained information, or by restricting access to distant tokens 
+altogether.
+Three are \emph{soft} constraints, which reduce attention to distant 
+tokens without removing it: ALiBi adds a penalty to attention scores 
+that grows linearly with distance \citep{press2021train}; stick-breaking 
+attention allocates attention from the most recent token backwards 
+\citep{tan2025scaling}; and a forgetting gate learns to down-weight 
+earlier tokens \citep{lin2025forgetting}.
+% TODO (Boubacar): check the one-line descriptions of stick-breaking 
+% attention and of the forgetting gate above against our implementation 
+% and the original papers; correct them if they are imprecise.
+\emph{Noisy attention} adds noise to retrieved information, with 
+precision that decays with distance \citep{xu2026memory}.
+A \emph{hard window} restricts attention to a fixed number of preceding 
+tokens.
+The group contains networks that we trained with each mechanism, and 
+public models that use one of them 
+\citep{workshop2022bloom,shen2023moduleformer,lin2025forgetting}.
+% TODO (Boubacar): confirm which mechanism each public memory-constrained 
+% model uses (BLOOM: ALiBi? MoLM: stick-breaking attention? Forgetting 
+% Transformer: forgetting gate), and say so explicitly here or in 
+% Table~\ref{tab:models}.
 
-\paragraph{Memory- and data-constrained models ($M=1, D=1$).}
-This group comprises 12 models combining architectural memory 
-constraints with BabyLM training.
-They allow us to investigate whether the two constraints 
-provide complementary benefits and whether their combination 
-improves both forms of human alignment.
+\paragraph{Data-constrained models ($M=0$, $D=1$; 14 models).}
+These models are trained on the BabyLM corpus without a memory 
+constraint: eleven challenge submissions and baselines 
+\citep{warstadt2023findings,hu2024secondbabylm} and three standard 
+Transformers that we trained on the same corpus.
+
+\paragraph{Memory- and data-constrained models ($M=1$, $D=1$; 12 models).}
+These are the networks that we trained with a memory mechanism on the 
+BabyLM corpus (all mechanisms but the hard window, which we trained on 
+the Pile only).
 
 \subsection{Behavioral and Neural Data}
 
