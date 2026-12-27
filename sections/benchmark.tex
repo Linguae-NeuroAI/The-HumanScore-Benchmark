@@ -72,13 +72,16 @@ public models that use one of them
 % Transformer: forgetting gate), and say so explicitly here or in 
 % Table~\ref{tab:models}.
 
-\paragraph{Data-constrained models ($D=1$; 26 models).}
-Fourteen models are trained on the BabyLM corpus without a memory 
-constraint ($M=0$): eleven challenge submissions and baselines 
+\paragraph{Data-constrained models ($M=0$, $D=1$; 14 models).}
+These models are trained on the BabyLM corpus without a memory 
+constraint: eleven challenge submissions and baselines 
 \citep{warstadt2023findings,hu2024secondbabylm} and three standard 
 Transformers that we trained on the same corpus.
-Twelve further networks, which we trained, combine BabyLM training with 
-a memory mechanism ($M=1$; all mechanisms but the hard window).
+
+\paragraph{Memory- and data-constrained models ($M=1$, $D=1$; 12 models).}
+These are the networks that we trained with a memory mechanism on the 
+BabyLM corpus (all mechanisms but the hard window, which we trained on 
+the Pile only).
 
 \subsection{Behavioral Track}
 \label{sec:behavioral}
@@ -210,7 +213,7 @@ They are scored with the procedure of \S\ref{sec:scoring}.
 Both tracks yield, for each dataset, a model dissimilarity $m_{ij}$ and 
 a human dissimilarity $h_{ij}$ for every pair of items.
 We use the same procedure to compute the two scores of a model, its 
-\emph{behavioral similarity} and its \emph{neural similarity}.
+\emph{Behavioral Similarity} and its \emph{Neural Similarity}.
 
 \paragraph{Held-out prediction.}
 We ask how much the model dissimilarity improves the prediction of the 
@@ -253,8 +256,8 @@ scores can exceed one (Appendix~\ref{app:rsa-ceilings}).
 % literally accurate and readers can see how far models are from it?
 
 \paragraph{Track scores.}
-A model's behavioral similarity is its median normalized score over the 
-20 behavioral measures, and its neural similarity is its median 
+A model's Behavioral Similarity is its median normalized score over the 
+20 behavioral measures, and its Neural Similarity is its median 
 normalized score over the nine neural datasets.
 These two scores are what we report for each model.
 
@@ -293,3 +296,46 @@ All tests are two-sided, with Holm correction across the non-size terms
 of each fit, and we report 95\% confidence intervals.
 % TODO (Yair): the mixed models use Satterthwaite t-tests. Do we want a 
 % permutation test on the main effects as a robustness check?
+
+\subsection{Leaderboard}
+\label{sec:leaderboard}
+
+AKIN is maintained as a public leaderboard, so that new models can be 
+compared with the 113 models evaluated here.\footnote{The address is 
+withheld for anonymous review.}
+% For the final version, replace the footnote text by:
+% \url{https://github.com/Linguae-NeuroAI/The-HumanScore-Benchmark}
+% (repository to be renamed to match AKIN).
+
+\paragraph{Submission.}
+A submission consists of a link to a model on the Hugging Face Hub.
+We run the model with frozen weights through the same pipeline as all 
+other models and add its two scores to the leaderboard.
+
+\paragraph{Eligibility.}
+A model is eligible if (i) its weights are publicly available on the 
+Hub; (ii) it is an autoregressive language model that returns 
+next-token probabilities and the hidden states of every layer through 
+the standard interface; and (iii) it processes English text.
+Submitters also report the number of parameters, the training corpus 
+and its size, and any memory or data constraint, which we use to place 
+the model in the $2\times2$ design.
+% TODO (Boubacar): criterion (ii) excludes masked language models, but 
+% the BabyLM group includes GPT-BERT. Either state how such models are 
+% scored and widen the criterion, or keep it and say that GPT-BERT is 
+% run in its autoregressive mode.
+
+\paragraph{What is reported.}
+The leaderboard shows the Pareto front of Behavioral and Neural 
+Similarity (as in Figure~\ref{fig:pareto}), updated with each new model, 
+together with tables of the leading models on each track and of the 
+models on the Pareto front.
+
+\paragraph{Held-out data.}
+To limit tuning to the benchmark, we keep additional human data 
+unreleased and report scores on these data as a separate measure.
+% TODO (Boubacar): can we actually do this? Which behavioral and neural 
+% data could be kept unreleased (they must not be public datasets), and 
+% can the 113 models be scored on them before publication? If not, we 
+% remove this paragraph and say instead how we limit tuning (for 
+% example, that only we run the scoring).

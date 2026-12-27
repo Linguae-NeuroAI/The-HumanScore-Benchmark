@@ -4,9 +4,9 @@
 \centering
 \includegraphics[width=\textwidth]{figures/fig_pareto_ab.pdf}
 % TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
-% labels read "Behavioral similarity" / "Neural similarity" (the script is
+% labels read "Behavioral Similarity" / "Neural Similarity" (the script is
 % already updated; the PDF still says "alignment").
-\caption{\textbf{No model has the highest behavioral and neural similarity.}
+\caption{\textbf{No model has the highest Behavioral and Neural Similarity.}
 (A) Median normalized scores across all behavioral measures and 
 neural datasets.
 (B) Scores on Natural Stories and Le Petit Prince.
@@ -30,13 +30,13 @@ parameter count.}
 \end{table*}
 
 We first examine whether memory and developmental constraints are 
-associated with greater behavioral and neural similarity across the 
+associated with greater Behavioral and Neural Similarity across the 
 models in our benchmark. We then assess the robustness of memory 
 constraint effects through controlled comparisons with standard 
 Transformers, including under conditions associated with greater 
 cognitive demands. Finally, we examine how model size relates to 
-both behavioral and neural similarity and whether the same models can achieve 
-high behavioral and neural similarity.
+both Behavioral and Neural Similarity and whether the same models can achieve 
+high Behavioral and Neural Similarity.
 
 
 \subsection{Similarity of Cognitively Constrained Models}
@@ -60,23 +60,23 @@ high behavioral and neural similarity.
 \label{tab:matched}
 \end{table*}
 
-Table~\ref{tab:pooled} compares behavioral and neural similarity 
+Table~\ref{tab:pooled} compares Behavioral and Neural Similarity 
 across the four model groups at matched model size.
 Memory-constrained models trained outside BabyLM exhibit greater 
-behavioral similarity ($+.028$, SE $.009$) but tend to exhibit 
-poorer neural similarity ($-.083$, SE $.052$) than standard models, 
+Behavioral Similarity ($+.028$, SE $.009$) but tend to exhibit 
+poorer Neural Similarity ($-.083$, SE $.052$) than standard models, 
 although the latter difference is not statistically significant.
 A similar pattern is observed for developmental constraints, 
-with BabyLM models exhibiting greater behavioral similarity 
-($+.073$) but poorer neural similarity ($-.184$).
+with BabyLM models exhibiting greater Behavioral Similarity 
+($+.073$) but poorer Neural Similarity ($-.184$).
 Combining memory and developmental constraints does not yield 
 an additional behavioral advantage: the estimated effect of 
 memory constraints within BabyLM models is negative 
 ($+.028-.050=-.022$).
-Thus, neither constraint consistently improves both behavioral and neural similarity.
+Thus, neither constraint consistently improves both Behavioral and Neural Similarity.
 
 Figure~\ref{fig:pareto}A shows the models that no other model 
-exceeds on both behavioral and neural similarity (the Pareto front).
+exceeds on both Behavioral and Neural Similarity (the Pareto front).
 The behavioral end of the front is occupied by small constrained 
 models (our 125M noisy and ALiBi Transformers and two BabyLM 
 GPT-BERT models), and the neural end by standard models 
@@ -111,9 +111,9 @@ size and training corpus.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_where.pdf}
 % TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
-% labels read "Behavioral similarity" / "Neural similarity" (the script is
+% labels read "Behavioral Similarity" / "Neural Similarity" (the script is
 % already updated; the PDF still says "alignment").
-\caption{\textbf{No constraint improves both behavioral and neural similarity under high cognitive demands.} (A) Natural Stories and Podcast pairs containing a word with high integration cost. (B) Median reading and Podcast scores for pairs containing a rare word. Each subset uses its own split-half normalization. (C) Overall reading median against mean percentile rank in the multiple-demand network across four datasets. Circles have the same meaning as in Figure~\ref{fig:pareto}.}
+\caption{\textbf{No constraint improves both Behavioral and Neural Similarity under high cognitive demands.} (A) Natural Stories and Podcast pairs containing a word with high integration cost. (B) Median reading and Podcast scores for pairs containing a rare word. Each subset uses its own split-half normalization. (C) Overall reading median against mean percentile rank in the multiple-demand network across four datasets. Circles have the same meaning as in Figure~\ref{fig:pareto}.}
 \label{fig:where}
 \end{figure*}
 
@@ -121,9 +121,9 @@ size and training corpus.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_scaling.pdf}
 % TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
-% labels read "Behavioral similarity" / "Neural similarity" (the script is
+% labels read "Behavioral Similarity" / "Neural Similarity" (the script is
 % already updated; the PDF still says "alignment").
-\caption{\textbf{Larger models have lower behavioral similarity and higher neural similarity.} Behavioral similarity (left) and neural similarity (right) 
+\caption{\textbf{Larger models have lower Behavioral Similarity and higher Neural Similarity.} Behavioral Similarity (left) and Neural Similarity (right) 
 as a function of model size across the benchmark. 
 Lines indicate least-squares fits over all models.}
 \label{fig:scaling}
@@ -138,28 +138,28 @@ we compare five memory mechanisms against standard Transformers
 of the same size and training corpus (Table~\ref{tab:matched}).
 
 The three soft recency biases yield no significant improvement 
-in either behavioral or neural similarity.
-Taken together, they change behavioral similarity by $+.008$ 
-(95\% CI $[-.002,.018]$) and neural similarity by $+.018$ 
+in either Behavioral or Neural Similarity.
+Taken together, they change Behavioral Similarity by $+.008$ 
+(95\% CI $[-.002,.018]$) and Neural Similarity by $+.018$ 
 ($[-.042,.079]$).
 These intervals exclude behavioral gains above $.018$ and neural 
 gains above $.079$, which are small next to the fitted differences 
 between our 27M and 125M models ($.047$ and $.27$).
-Noisy attention tends to improve behavioral similarity ($+.019$, 
-$[-.007,.045]$) while reducing neural similarity ($-.163$, 
+Noisy attention tends to improve Behavioral Similarity ($+.019$, 
+$[-.007,.045]$) while reducing Neural Similarity ($-.163$, 
 $[-.443,.117]$), although neither average effect is significant.
 These opposing effects become more pronounced with model size 
 (both interactions $p<.001$): at 125M parameters, the observed 
-difference from the standard Transformer is $+.047$ in behavioral 
-similarity and $-.347$ in neural similarity.
-Increasing the constraint strength further reduces neural 
-similarity ($-.018$ per penalty level, $p<.001$) without reliably 
-improving behavioral similarity.
-Hard context windows exhibit no detectable effect on neural 
-similarity ($+.006$, $[-.078,.090]$) and tend to reduce behavioral 
-similarity ($-.041$, $[-.084,.001]$, $p=.058$).
+difference from the standard Transformer is $+.047$ in Behavioral 
+Similarity and $-.347$ in Neural Similarity.
+Increasing the constraint strength further reduces Neural 
+Similarity ($-.018$ per penalty level, $p<.001$) without reliably 
+improving Behavioral Similarity.
+Hard context windows exhibit no detectable effect on Neural 
+Similarity ($+.006$, $[-.078,.090]$) and tend to reduce Behavioral 
+Similarity ($-.041$, $[-.084,.001]$, $p=.058$).
 This reduction becomes more pronounced as the receptive field 
-decreases, with each halving reducing behavioral similarity 
+decreases, with each halving reducing Behavioral Similarity 
 by $.017$ ($[.011,.022]$, $p<.001$).
 
 The same qualitative conclusion holds when considering Natural 
@@ -175,10 +175,10 @@ Overall, the behavioral advantage observed across memory-constrained
 model families is not consistently reproduced under controlled 
 comparisons.
 Where a behavioral benefit emerges, as with noisy attention in 
-our largest trained models, it comes at the expense of neural 
-similarity.
+our largest trained models, it comes at the expense of Neural 
+Similarity.
 None of the five tested memory mechanisms reliably improves 
-both behavioral and neural similarity.
+both Behavioral and Neural Similarity.
 
 
 
@@ -199,11 +199,11 @@ noisy attention yields a positive behavioral estimate
 ($+.102$, $p=.054$ after correction).
 Second, we examine pairs containing rare words, whose 
 increased predictability in larger models has been proposed 
-as an explanation for poorer behavioral similarity 
+as an explanation for poorer Behavioral Similarity 
 \citep{ohschuler2023why}.
 No constraint significantly improves similarity, while hard 
 context windows reduce it ($-.113$, $p=.013$).
-Finally, we examine neural similarity within the multiple-demand 
+Finally, we examine Neural Similarity within the multiple-demand 
 network, associated with working memory and other demanding 
 tasks \citep{duncan2010multiple,fedorenko2013broad}.
 No constraint significantly improves model rankings within 
@@ -212,23 +212,23 @@ Scores in the two networks are highly correlated across models
 ($\rho=.96$ to $.99$; Table~\ref{tab:md}), so this analysis can 
 detect only large network-specific benefits.
 
-Behavioral and neural similarity remain negatively correlated 
+Behavioral and Neural Similarity remain negatively correlated 
 across all three analyses ($\rho=-.79$, $-.76$, and $-.75$, 
 respectively; Figure~\ref{fig:where}).
 Thus, focusing on conditions associated with greater cognitive 
-demands does not resolve the dissociation between behavioral 
-and neural similarity.
+demands does not resolve the dissociation between Behavioral 
+and Neural Similarity.
 
 
 \subsection{Scaling Dissociates Behavioral and Neural Similarity}
 \label{sec:results-scale}
 
 
-While memory constraints do not consistently improve both behavioral and neural similarity, model size exhibits systematic but opposing 
-associations with behavioral and neural similarity.
+While memory constraints do not consistently improve both Behavioral and Neural Similarity, model size exhibits systematic but opposing 
+associations with Behavioral and Neural Similarity.
 As shown in Figure~\ref{fig:scaling}, parameter count is negatively 
-correlated with behavioral similarity ($\rho=-.82$) but positively 
-correlated with neural similarity ($\rho=+.79$).
+correlated with Behavioral Similarity ($\rho=-.82$) but positively 
+correlated with Neural Similarity ($\rho=+.79$).
 These opposing associations remain when considering only standard 
 models ($\rho=-.89$ and $+.41$, respectively).
 
@@ -251,10 +251,10 @@ trained ones on every neural dataset, and the gain from training
 increases with size ($\rho=.52$ to $.98$; 
 Appendix~\ref{app:untrained}).
 
-When behavioral and neural similarity are considered jointly 
+When Behavioral and Neural Similarity are considered jointly 
 (Figure~\ref{fig:pareto}A), no model achieves the highest similarity 
 on both dimensions.
-Across models, behavioral and neural similarity are negatively 
+Across models, Behavioral and Neural Similarity are negatively 
 correlated ($\rho=-.67$).
 This correlation is largely explained by model size: after 
 adjusting for the number of parameters, it is $-.10$ ($p=.29$).
