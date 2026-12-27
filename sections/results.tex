@@ -87,16 +87,15 @@ models that best predict reading behavior and the models that best predict
 neural activity are different models, and the latter include no cognitively
 constrained model.
 
-The Pareto front describes individual models, but these models differ in
+Figure~\ref{fig:pareto}A describes individual models, but these models differ in
 several properties at once: a data-constrained model, for example, may also
-differ from a standard model in its size and in its architecture. To ask
-which properties are associated with each score, we regress the scores on
-the memory constraint, the data constraint, their interaction, and model
-size (\S\ref{sec:stats}; Table~\ref{tab:pooled}). Memory-constrained models
-have higher Behavioral Similarity than standard models ($+.028$, SE $.009$)
-but do not have higher Neural Similarity ($-.083$, SE $.052$). Similarly,
-data-constrained models have higher Behavioral Similarity ($+.073$), and
-they have lower Neural Similarity ($-.184$). The interaction between the
+differ from a standard model in its size. To ask
+which property predicts high Behavioral or Neural Similarity, we regress these scores on:
+(1) the memory constraint, (2) the data constraint, (3) their interaction, and (4) model
+size. Table~\ref{tab:pooled} shows that adding a memory-constrain to a model
+increases Behavioral Similarity, compared to standard LLMs ($+.028$, SE $.009$)
+but decreases Neural Similarity ($-.083$, SE $.052$). Similarly,
+data-constrained models have higher Behavioral Similarity ($+.073$) and lower Neural Similarity ($-.184$). The interaction between the
 two constraints is negative for Behavioral Similarity ($-.050$): among
 BabyLM models, a memory constraint brings no further behavioral advantage.
 In contrast, model size has the opposite profile: each tenfold increase in
