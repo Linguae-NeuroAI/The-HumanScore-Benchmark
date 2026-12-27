@@ -7,6 +7,15 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{amsmath,amssymb}
+% Float placement: allow a tall two-column figure with a long caption at the
+% top of a page. With the LaTeX defaults (at most 70% of the page), Figure 1
+% could not be placed, and it held back every later figure to the end.
+\renewcommand{\dbltopfraction}{0.95}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\dblfloatpagefraction}{0.85}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{dbltopnumber}{2}
 
 \title{AKIN: A Benchmark and Open Challenge for Human-Like Language Models}
 \author{Anonymous authors}
@@ -22,8 +31,6 @@
 \input{sections/benchmark}
 \input{sections/results}
 \input{sections/discussion}
-\input{sections/limitations}
-\input{sections/conclusion}
 
 \paragraph{Data and software.}
 We plan to release the benchmark code and derived scores in a version-controlled repository. Access to the original human data follows each source's terms.
