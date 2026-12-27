@@ -11,7 +11,7 @@ Family & Models & Parameters & Reference \\
 \csname @@input\endcsname tables/family_list.tex
 \bottomrule
 \end{tabular}
-\caption{Model families, numbers of entries after aggregation and parameter ranges. The nominal 125M configuration has approximately 124M parameters in the inventory.}
+\caption{\textbf{Model Families in the Benchmark.} Number of models per family after averaging over seeds and strength levels, and range of parameter counts. The nominal 125M configuration has approximately 124M parameters.}
 \label{tab:models}
 \end{table*}
 
@@ -134,7 +134,7 @@ Dataset & Models & Ceiling, language & Ceiling, MD & $\rho$ \\
 \csname @@input\endcsname tables/md_table.tex
 \bottomrule
 \end{tabular}}
-\caption{The four datasets of the MD analysis. Ceiling: split-half gain in log-likelihood per pair, language and MD network. $\rho$: Spearman correlation between the raw scores on the two networks across the benchmark models. $^{a}$Two passage sets (243 and 384 sentences), scored separately.}
+\caption{\textbf{Datasets of the Multiple-Demand Network Analysis.} The four neural datasets in which the multiple-demand (MD) network can be measured separately from the language network. Ceiling: split-half gain in log-likelihood per pair, in the language and MD networks. $\rho$: Spearman correlation between the raw scores in the two networks across the benchmark models. $^{a}$Two passage sets (243 and 384 sentences), scored separately. \textit{Scores in the two networks are highly correlated across models.}}
 \label{tab:md}
 \end{minipage}\hfill
 \begin{minipage}[t]{.55\textwidth}
@@ -149,7 +149,7 @@ Dataset & Trained & Untrained & Trained & Untrained & Difference \\
 \csname @@input\endcsname tables/untrained_table.tex
 \bottomrule
 \end{tabular}}
-\caption{Trained and untrained (step 0) Pythia-deduped on the nine neural datasets. Median normalized score over the ten sizes; Spearman correlation with model size of the trained score, the untrained score, and their difference.}
+\caption{\textbf{Trained and Untrained Networks on the Neural Datasets.} Pythia-deduped networks after training and at initialization (step 0), on the nine neural datasets. Median normalized score over the ten sizes; Spearman correlation with model size of the trained score, the untrained score, and their difference. \textit{Untrained networks score far below trained ones on every dataset, and the gain from training increases with model size.}}
 \label{tab:untrained}
 \end{minipage}
 \end{table*}
@@ -167,7 +167,7 @@ Dataset & Trained & Untrained & Trained & Untrained & Difference \\
 \csname @@input\endcsname tables/units_table.tex
 \bottomrule
 \end{tabular}
-\caption{Per-dataset results. Ceiling: split-half gain in log-likelihood per pair ($\times 10^{-3}$). Median and maximum of the normalized score over models; Spearman correlation of the score with model size across all models and across the standard models only. $^{*}$: $p<.05$ after Holm correction within reading measures and within neural datasets.}
+\caption{\textbf{Results for Each Behavioral Measure and Neural Dataset.} Ceiling: split-half gain in log-likelihood per pair ($\times 10^{-3}$). Median and maximum of the normalized score over models; Spearman correlation of the score with model size across all models and across the standard models only. $^{*}$: $p<.05$ after Holm correction within reading measures and within neural datasets. \textit{Larger models have lower scores on 18 of the 20 behavioral measures and higher scores on all nine neural datasets.}}
 \label{tab:units}
 \end{table*}
 
@@ -183,7 +183,7 @@ Variant & Models & Memory & Data & Memory & Data \\
 \csname @@input\endcsname tables/robust_table.tex
 \bottomrule
 \end{tabular}}
-\caption{Alternative specifications for Table~\ref{tab:pooled}. Coefficients (SE) for memory outside BabyLM and BabyLM without a memory constraint. Stars use unadjusted tests at the thresholds in Table~\ref{tab:pooled}, which uses Holm adjustment; this is why some stars of the first row differ from those of Table~\ref{tab:pooled}.}
+\caption{\textbf{Robustness of the Regression Across Models.} Alternative specifications for Table~\ref{tab:pooled}. Coefficients (SE) for the memory constraint among models not trained on BabyLM data, and for the data constraint among models without a memory constraint. Stars use unadjusted tests at the thresholds in Table~\ref{tab:pooled}, which uses Holm adjustment; this is why some stars of the first row differ from those of Table~\ref{tab:pooled}. \textit{The behavioral advantage of memory-constrained models is not significant in four of the five alternative specifications, whereas the effects of the data constraint keep their sign and significance.}}
 \label{tab:robust}
 \end{table*}
 
@@ -196,7 +196,7 @@ Variant & Models & Memory & Data & Memory & Data \\
 % TODO (Boubacar): regenerate this figure with make_figs.py so that the axis
 % labels read "Behavioral Similarity" / "Neural Similarity" (the script is
 % already updated; the PDF still says "alignment").
-\caption{\textbf{Larger models have lower similarity to reading times and higher similarity to neural data on almost every dataset.} Normalized score of each model against its number of parameters, for the 20 reading measures (top) and the nine neural datasets (bottom). Lines are least-squares fits on the logarithm of the number of parameters. $\rho$: Spearman correlation with model size, with stars as in Table~\ref{tab:units}.}
+\caption{\textbf{The Effect of Model Size on Each Behavioral Measure and Neural Dataset.} Normalized score of each model against its number of parameters, for the 20 behavioral measures (top) and the nine neural datasets (bottom). Lines are least-squares fits on the logarithm of the number of parameters. $\rho$: Spearman correlation with model size, with stars as in Table~\ref{tab:units}. \textit{Larger models have lower scores on almost every behavioral measure and higher scores on every neural dataset.}}
 \label{fig:scaling-units}
 \end{figure*}
 
@@ -213,7 +213,9 @@ Variant & Models & Memory & Data & Memory & Data \\
 \csname @@input\endcsname tables/dose_table.tex
 \bottomrule
 \end{tabular}}
-\caption{Additional effects in our trained networks (SE below), with columns, stars and bold as in Table~\ref{tab:matched}. Row 1: average effect of the three soft constraints on the Pile. Rows 2 and 4: difference between constrained and standard networks in the change of score per tenfold increase in parameters. Row 3: change in score per penalty level, among noisy networks. Row 5: change in score when the window doubles, among hard-window networks. Appendix~\ref{app:implementation} explains each row.}
+% TODO (Boubacar): please add one italic take-home sentence at the end of this caption,
+% as in the other captions.
+\caption{\textbf{Effects of Model Size and Constraint Strength in Minimal Pairs.} Additional effects in the networks trained for this study (SE below), with columns, stars and bold as in Table~\ref{tab:matched}. Row 1: average effect of the three soft constraints on the Pile. Rows 2 and 4: difference between constrained and standard networks in the change of score per tenfold increase in parameters. Row 3: change in score per penalty level, among networks with noisy attention. Row 5: change in score when the window doubles, among hard-window networks. Appendix~\ref{app:implementation} explains each row.}
 \label{tab:dose}
 \end{table*}
 

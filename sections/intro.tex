@@ -18,7 +18,15 @@
 \put(431,528){\colorbox{white}{\makebox(64,30)[l]{\sffamily\fontsize{4.6}{5.2}\selectfont\shortstack[l]{(unconstrained\\context)}}}}
 \put(474,239){\colorbox{white}{\makebox(88,34){\sffamily\tiny\shortstack{The cat chased\\the dog}}}}
 \end{picture}
-\caption{\textbf{Benchmark design}. (A) Different physical systems could share representations at the algorithmic level \citep{marr1982vision}. (B) Training corpus and access to context define four model groups. (C) Counts refer to reading measures and neural datasets. (D) In this neural example, we predict a human representational dissimilarity matrix (RDM) from a model RDM and lexical controls.}
+% TODO (Boubacar): Figure 1 needs to be redrawn; the white overlay labels above only patch
+% the bitmap. In the image: (i) the counts in panel C are the old ones (should be
+% self-paced reading 3, eye tracking 17, fMRI 4, EEG/MEG 4, ECoG 1); (ii) panel
+% titles should match the caption and the text (e.g. panel B "Human-Aligned LMs"
+% and "developmental constraint" -> "data constraint"; "Worst-case scenario" ->
+% "Pessimistic"); (iii) typos: "The cast chased", "Listenning", "unconstraine d";
+% (iv) group names as in the text (Standard, Memory-constrained, Data-constrained,
+% Memory- and data-constrained).
+\caption{\textbf{Comparing Language Processing in Two Information-Processing Systems: Humans and Language Models.} (A) The same computational objective can be met by different algorithms, and each algorithm by different implementations \citep{marr1982vision}. A brain and a language model may thus lie anywhere on a spectrum from a pessimistic case, in which they arrive at different algorithms (left), to an optimistic case, in which they converge on a shared one (right). Constraining the implementation of a model to be closer to that of the brain restricts the space of possible algorithms, and thus raises the chance of convergence. (B) We apply two such constraints in a factorial, $2\times2$ design: on memory (full or limited access to context) and on training data (large-scale or child-scale), which gives four groups of models. (C) The algorithm of a system cannot be observed directly, and is traditionally probed with either behavioral or neural measures. AKIN evaluates models on both, at a large scale: a behavioral track with 20 measures of reading times, and a neural track with nine datasets. (D) Scoring, illustrated for the neural track. Model embeddings and brain responses to the same words are each converted into a representational dissimilarity matrix (RDM), and the human RDM is predicted from the model RDM together with control RDMs for word length and frequency. \textit{AKIN thus tests whether cognitive constraints make language models more similar to humans in both behavior and brain activity.}}
 \label{fig:overview}
 \end{figure*}
 
