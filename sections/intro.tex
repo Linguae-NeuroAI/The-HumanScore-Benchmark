@@ -1,6 +1,3 @@
-%% More broadly, we find a systematic dissociation between behavioral and neural alignment: no model leads on both, and increasing model size is associated with poorer behavioral alignment but better neural alignment.%%
-
-
 \section{Introduction}
 
 \begin{figure*}[t]
@@ -25,68 +22,101 @@
 \label{fig:overview}
 \end{figure*}
 
-Do humans and large language models (LLMs) process language in similar 
-ways? Marr's framework distinguishes three levels of analysis: the 
-computational level (what problem is being solved?), the algorithmic 
-level (what representations and procedures are used?), and the 
-implementational level (how are these computations physically realized?) 
-\citep{marr1982vision}.
-Despite differences in their computational objectives and physical 
-implementation, humans and LLMs may converge at the algorithmic level 
-(Figure~\ref{fig:overview}A).
+Beyond their practical uses, language models hold a scientific promise:
+a model that processes language as humans do could reveal the algorithms
+underlying human language comprehension and the neural mechanisms that
+implement them.
+Such a model would give explicit, testable form to theories of
+comprehension
+\citep{gibson1998linguistic,lewisvasishth2005activation,levy2008expectation,futrell2020lossy}
+and yield predictions about the corresponding representations in the
+brain \citep{schrimpf2021neural,caucheteux2022brains}.
+However, a model that is better at next-word prediction is not
+necessarily more human-like.
+Larger models with lower perplexity predict human reading times less
+well \citep{ohschuler2023why,ohschuler2023twobillion,shain2024large},
+and as models scale, their representations appear to converge on a
+shared statistical model of the world \citep{huh2024platonic} rather
+than on the solutions of a learner with limited memory and limited
+experience.
+Cognitive computational neuroscience should therefore aim to develop
+human-like language models rather than rely on off-the-shelf ones.
 
-Two lines of research aim to promote such convergence.
-The first introduces architectural constraints inspired by human working 
-memory, limiting access to previously processed linguistic information 
-\citep{lewisvasishth2005activation,futrell2020lossy}.
-The second introduces developmental constraints by restricting training 
-to child-scale linguistic input, as in the BabyLM Challenge 
+Two lines of work pursue this goal by imposing cognitive constraints on
+language models.
+The first limits a model's access to previously processed input, through
+architectural mechanisms inspired by human working memory
+\citep{lewisvasishth2005activation,futrell2020lossy,timkey2023limited,devarda2024locally}.
+The second limits its linguistic experience to the amount of input
+available to a child, as in the BabyLM Challenge
 \citep{warstadt2023findings,hu2024secondbabylm}.
-These approaches constrain, respectively, the information available 
-during processing and the linguistic experience from which models learn 
+The rationale for this approach follows from
+\citeauthor{marr1982vision}'s (\citeyear{marr1982vision}) description of
+information-processing systems at three levels: the computation that is
+performed, the algorithm that carries it out, and its physical
+implementation.
+The mapping between levels is one-to-many: the same computation can be
+carried out by many algorithms, and the same algorithm can be
+implemented in many ways.
+Two systems that solve a similar problem may therefore arrive at very
+different algorithms, all the more so when their resources differ as
+much as those of a Transformer and a human brain
+(Figure~\ref{fig:overview}A).
+Bringing a model's memory and experience closer to those of humans
+narrows the space of algorithms it can acquire, and should make
+convergence on human-like algorithms more likely
 (Figure~\ref{fig:overview}B).
 
-But do these constraints make language models more human-like?
-Human language processing can be studied through two complementary 
-sources of evidence: behavior and brain activity 
-(Figure~\ref{fig:overview}C).
-Word surprisal predicts human reading difficulty 
-\citep{hale2001probabilistic,levy2008expectation,smithlevy2013effect}, 
-while model representations predict neural responses to language 
+Whether these constraints achieve their aim is an empirical question.
+The algorithms of a system cannot be observed directly, in humans or in
+models.
+In humans, they are inferred from two complementary sources of evidence:
+behavior, such as the time taken to read each word, and neural activity
+recorded during comprehension (Figure~\ref{fig:overview}C).
+Both can be related to language models: a model's word-by-word surprisal
+predicts reading times
+\citep{hale2001probabilistic,levy2008expectation,smithlevy2013effect},
+and its internal representations predict neural responses
 \citep{schrimpf2021neural,caucheteux2022brains}.
-However, a model that better captures human reading difficulty need 
-not better capture neural responses.
-The challenge is therefore to identify constraints that improve both 
-forms of alignment.
+Cognitively constrained models, however, have mostly been evaluated on
+only one of the two, typically reading times from a small number of
+datasets
+\citep{timkey2023limited,devarda2024locally,clark2025linear,thamma2025humanlike},
+with little systematic comparison across constraints and model sizes.
+Whether a constraint that helps on one kind of evidence also helps on
+the other therefore remains unknown.
 
-To address this challenge, we introduce 
-\textit{\textbf{AKIN}}, a benchmark of 113 language models 
-organized in a $2\times2$ design crossing memory and developmental 
-constraints.
-We evaluate behavioral and neural alignment through a unified framework 
-that compares dissimilarities between linguistic items in models and 
-human data (Figure~\ref{fig:overview}D).
-Such correspondence informs our understanding of the algorithmic level 
-without establishing that humans and models use identical algorithms.
+To address this, we introduce \textit{\textbf{AKIN}}, a benchmark of 113
+language models, from 14 million to 66 billion parameters, organized in
+a $2\times2$ design crossing memory and data constraints.
+The models are compared with humans on two tracks.
+In the \textit{behavioral} track, human reading behavior is predicted
+from the model's output, \textit{word surprisal}, in 20 measures from self-paced
+reading and eye tracking.
+In the \textit{neural} track, human neural activity is predicted from
+the model's internal \textit{embeddings}, in nine datasets spanning fMRI, MEG,
+EEG, and intracranial recordings.
+Both tracks are scored with representational similarity analysis
+\citep{kriegeskorte2008rsa}, which compares the dissimilarities between
+linguistic items in the model with those in the human data
+(Figure~\ref{fig:overview}D).
+Because this second-order comparison does not depend on the
+dimensionality of the embeddings, models of any size and architecture
+can be evaluated in the same way.
 
-Our contributions are:
-\begin{itemize}
-\setlength{\itemsep}{0pt}
-
-\item \textbf{AKIN.}
-A benchmark of 113 language models across 20 reading-time measures 
-and nine neural datasets.
-
-\item \textbf{Fragility of memory constraint effects.}
-Memory-constrained models tend to exhibit better behavioral alignment 
-but poorer neural alignment. These effects do not consistently emerge 
-when compared with standard Transformers of the same size and training 
-corpus. No tested constraint reliably improves both forms of alignment, 
-even under high cognitive demands.
-
-\item \textbf{A dissociation between behavioral and neural alignment.}
-Larger models exhibit poorer alignment on 18 of 20 behavioral measures 
-but better alignment on all nine neural datasets.
-
-\end{itemize}
+Our main finding is that no cognitively constrained model outperforms 
+standard language models on both tracks.
+Across the benchmark, constrained models tend to predict reading 
+behavior better, and neural activity worse, than standard models.
+However, when each memory constraint is compared with standard 
+Transformers of the same size and training corpus, none reliably 
+improves either kind of prediction, including for words with high 
+syntactic memory demands, for rare words, and in a brain network 
+associated with working memory.
+Model size, by contrast, has strong and opposite effects: larger models 
+predict neural activity better on all nine neural datasets, but reading 
+behavior worse on 18 of the 20 behavioral measures.
+We therefore release AKIN as a public leaderboard and pose an open 
+challenge: a cognitively motivated model that surpasses standard 
+language models in predicting both human behavior and brain activity.
 
