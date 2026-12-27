@@ -8,13 +8,13 @@
 \usepackage{xcolor}
 \usepackage{amsmath,amssymb}
 
-\title{Do Memory Constraints and Developmental Data Make Language Models More Similar to Human Behavior and Brains?}
+\title{AKIN: A Benchmark and Open Challenge for Human-Like Language Models}
 \author{Anonymous authors}
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Two lines of work aim to make language models more human-like: imposing architectural constraints inspired by human working memory and restricting training to child-scale linguistic input, as in the BabyLM Challenge. Do these constraints bring models closer to humans? We study this by developing a new benchmark that we call \textit{\textbf{HumanScore-Language}}, evaluating 113 language models organized in a $2\times2$ design crossing memory and data constraints, evaluated against 20 measures of human reading behavior and nine neural datasets. At matched model size, memory-constrained models tend to exhibit better behavioral alignment but poorer neural alignment. These effects, however, are fragile and do not consistently emerge when individual memory constraints are compared against standard Transformers of the same size and training corpus. None of the tested constraints reliably improves both forms of alignment, even when focusing on words with high syntactic memory demands, rare words, or a brain network associated with working memory. Together, our findings motivate the development of new memory-constrained architectures that can reconcile behavioral and neural alignment in language models.
+Two lines of work aim to make language models more human-like: architectural constraints inspired by human working memory, and training restricted to child-scale linguistic input, as in the BabyLM Challenge. We introduce \textit{\textbf{AKIN}}, a benchmark that evaluates 113 language models, from 14 million to 66 billion parameters, in a $2\times2$ design crossing the two constraints, against 20 measures of human reading behavior and nine neural datasets spanning fMRI, MEG, EEG and intracranial recordings. Representing every model by a single dissimilarity predictor allows architectures of different depth and width to be compared on identical footing. On the neural datasets, standard unconstrained models lead: the neural end of the Pareto front contains only unconstrained models, and both constraints are associated with poorer neural alignment, significantly so for child-scale training. On reading behavior the constrained models hold a modest advantage, but it does not survive comparison with standard Transformers matched on size, training corpus and seed, where no constraint improves alignment with either kind of measure. Behavioral and neural alignment thus come apart, under cognitive constraints and under scale alike: larger models align better with brain responses but worse with reading times. No human-like model predicts both better than a standard LLM, and AKIN poses this as an open challenge for future architectures.
 
 \end{abstract}
 
@@ -80,7 +80,7 @@ The challenge is therefore to identify constraints that improve both
 forms of alignment.
 
 To address this challenge, we introduce 
-\textit{\textbf{HumanScore-Language}}, a benchmark of 113 language models 
+\textit{\textbf{AKIN}}, a benchmark of 113 language models 
 organized in a $2\times2$ design crossing memory and developmental 
 constraints.
 We evaluate behavioral and neural alignment through a unified framework 
@@ -93,7 +93,7 @@ Our contributions are:
 \begin{itemize}
 \setlength{\itemsep}{0pt}
 
-\item \textbf{HumanScore-Language.}
+\item \textbf{AKIN.}
 A benchmark of 113 language models across 20 reading-time measures 
 and nine neural datasets.
 
@@ -155,10 +155,10 @@ We investigate the generality of these findings across model families
 and datasets, and whether memory constraints can reconcile behavioral 
 and neural alignment.
 
-\section{HumanScore-Language}
+\section{AKIN}
 \label{sec:benchmark}
 
-We design HumanScore-Language to assess whether memory and 
+We design AKIN to assess whether memory and 
 developmental constraints bring language models closer to human 
 language processing, as measured through both behavior and brain 
 activity.
@@ -677,7 +677,7 @@ reconcile these opposing trends.
 
 \section{Discussion}
 
-Using HumanScore-Language, we investigated whether memory and 
+Using AKIN, we investigated whether memory and 
 developmental constraints bring language models closer to human 
 language processing.
 Although these constraints are associated with greater behavioral 
