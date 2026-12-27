@@ -208,68 +208,60 @@ advantage in \S\ref{sec:results-pareto} is therefore not explained by
 averaging over words with a low memory load, or by the choice of the
 language network.
 
-\subsection{Memory Constraint Effects Are Not Robust Across 
-Controlled Comparisons}
+\subsection{Memory Constraints Bring No Reliable Advantage in Minimal-Pair Comparisons}
 \label{sec:results-matched}
 
-To assess the robustness of the observed memory constraint effects, 
-we compare five memory mechanisms against standard Transformers 
-of the same size and training corpus (Table~\ref{tab:matched}).
+The behavioral advantage of memory-constrained models in
+\S\ref{sec:results-pareto} is small, and it is a difference between groups
+of models that also differ in architecture, training corpus, and training
+procedure. It is not robust either: it is no longer significant when models
+of the same family share a random intercept ($+.024$, SE $.014$;
+Table~\ref{tab:robust}). To test whether a constraint by itself changes the
+scores, we turn to the Transformers trained for this study, which form
+minimal pairs: a constrained network and a standard Transformer of the same
+size, trained on the same corpus with the same procedure, so that the two
+differ only in the cognitive constraint. We test the five memory mechanisms
+of \S\ref{sec:models} in three sets: the three soft constraints (ALiBi,
+stick-breaking attention, and the forgetting gate), noisy attention, and
+the hard window (Table~\ref{tab:matched}; Appendix~\ref{app:implementation}).
 
-The three soft recency biases yield no significant improvement 
-in either Behavioral or Neural Similarity.
-Taken together, they change Behavioral Similarity by $+.008$ 
-(95\% CI $[-.002,.018]$) and Neural Similarity by $+.018$ 
-($[-.042,.079]$).
-These intervals exclude behavioral gains above $.018$ and neural 
-gains above $.079$, which are small next to the fitted differences 
-between our 27M and 125M models ($.047$ and $.27$).
-Noisy attention tends to improve Behavioral Similarity ($+.019$, 
-$[-.007,.045]$) while reducing Neural Similarity ($-.163$, 
-$[-.443,.117]$), although neither average effect is significant.
-These opposing effects become more pronounced with model size 
-(both interactions $p<.001$): at 125M parameters, the observed 
-difference from the standard Transformer is $+.047$ in Behavioral 
-Similarity and $-.347$ in Neural Similarity.
-Increasing the constraint strength further reduces Neural 
-Similarity ($-.018$ per penalty level, $p<.001$) without reliably 
-improving Behavioral Similarity.
-Hard context windows exhibit no detectable effect on Neural 
-Similarity ($+.006$, $[-.078,.090]$) and tend to reduce Behavioral 
-Similarity ($-.041$, $[-.084,.001]$, $p=.058$).
-This reduction becomes more pronounced as the receptive field 
-decreases, with each halving reducing Behavioral Similarity 
-by $.017$ ($[.011,.022]$, $p<.001$).
+None of the three soft constraints significantly changes either score.
+Taken together, they change Behavioral Similarity by $+.008$ (95\% CI
+$[-.002,.018]$) and Neural Similarity by $+.018$ ($[-.042,.079]$); any gain
+is thus smaller than $.018$ and $.079$, respectively, which is little next
+to the differences between the 27M and 125M networks ($.047$ and $.27$).
+Noisy attention has no significant effect on average, but its effects grow
+with model size (both interactions $p<.001$): at 125M parameters, it raises
+Behavioral Similarity by $.047$ and lowers Neural Similarity by $.347$. It
+is the only mechanism with a behavioral benefit, and this benefit comes
+with a loss in Neural Similarity. The hard window does not change Neural
+Similarity ($+.006$, $[-.078,.090]$) and tends to lower Behavioral
+Similarity ($-.041$, $[-.084,.001]$), the more so the shorter the window
+(Table~\ref{tab:dose}).
+% TODO (Boubacar): please confirm the direction of the hard-window effect
+% (shorter window, lower Behavioral Similarity; the previous text gave
+% -.017 per halving, CI [.011,.022], p<.001), and that the five strength
+% levels of noisy attention are best called "noise levels" (previous text:
+% -.018 Neural Similarity per "penalty level", p<.001; now only in Table dose).
 
-The same qualitative conclusion holds when considering Natural 
-Stories and Le Petit Prince independently.
-No memory constraint significantly improves similarity to 
-either dataset.
-On Le Petit Prince, noisy attention reduces similarity 
-($-.012$, $p=.012$), and the soft recency biases and hard 
-context windows have no significant effect ($-.004$ and $-.007$, 
-respectively).
+The conclusions are the same under the three alternative definitions of
+\S\ref{sec:results-where}, and for Natural Stories and Le Petit Prince
+taken alone: no memory constraint significantly raises either score
+(Table~\ref{tab:matched}). The same networks also give a minimal-pair
+estimate of the data constraint, by comparing standard Transformers trained
+on BabyLM data and on the Pile. Over all datasets, its effect is not
+significant on either score ($+.019$, SE $.007$, and $-.061$, SE $.032$).
+On rare words, however, BabyLM training raises the behavioral score
+($+.078$), in line with the reasoning of \S\ref{sec:results-where} on
+long-term memory.
+% TODO (Boubacar): the BabyLM effect is +.078 on rare words and +.031 on
+% frequent words (Table 2). Can the difference between the two be tested
+% directly?
 
-Overall, the behavioral advantage observed across memory-constrained 
-model families is not consistently reproduced under controlled 
-comparisons.
-Where a behavioral benefit emerges, as with noisy attention in 
-our largest trained models, it comes at the expense of Neural 
-Similarity.
-None of the five tested memory mechanisms reliably improves 
-both Behavioral and Neural Similarity.
-
-% TODO (Yair): the paragraph below holds the controlled-comparison results
-% that were in the old "high cognitive demands" subsection (they come from
-% Table 2). To be reworked when this subsection is rewritten.
-The same holds under the three alternative definitions of
-\S\ref{sec:results-where} (Table~\ref{tab:matched}). For pairs containing a
-word with a high integration cost, no constraint significantly improves
-similarity, although noisy attention yields a positive behavioral estimate
-($+.102$, $p=.054$ after correction). For pairs containing a rare word, no
-constraint significantly improves similarity, and the hard context window
-reduces it ($-.113$, $p=.013$). In the multiple-demand network, no
-constraint significantly improves model rankings.
+In summary, when a constrained model and a standard model differ only in
+the cognitive constraint, no memory mechanism raises both Behavioral and
+Neural Similarity. The behavioral advantage of memory-constrained models in
+\S\ref{sec:results-pareto} is therefore not reproduced in minimal pairs.
 
 \subsection{Scaling Dissociates Behavioral and Neural Similarity}
 \label{sec:results-scale}
