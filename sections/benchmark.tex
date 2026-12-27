@@ -85,49 +85,140 @@ These are the networks that we trained with a memory mechanism on the
 BabyLM corpus (all mechanisms but the hard window, which we trained on 
 the Pile only).
 
-\subsection{Behavioral and Neural Data}
+\subsection{Behavioral Track}
+\label{sec:behavioral}
 
-We evaluate human language processing through complementary 
-behavioral and neural measures (Figure~\ref{fig:overview}C).
-All datasets are in English.
-Participant and item counts are provided in 
-Appendix~\ref{app:datasets}.
+The behavioral track tests a model's output: the surprisal that the 
+model assigns to each word is used to predict how long humans take to 
+read it.
 
-\paragraph{Behavioral data.}
-We use self-paced reading data from Natural Stories 
-\citep{futrell2021natural}, Brown \citep{smithlevy2013effect}, 
-and UCL \citep{frank2013reading}, together with eye-tracking 
-data from Dundee \citep{kennedy2003dundee}, GECO \citep{cop2017geco}, 
-Provo \citep{luke2018provo}, MECO \citep{siegelman2022meco}, 
-OneStop \citep{berzak2025onestop}, and ZuCo \citep{hollenstein2018zuco}.
-First-pass duration, go-past time, and total reading time are 
-evaluated separately where available, yielding 20 behavioral 
-measures.
+\paragraph{Data.}
+We use nine English reading corpora.
+Three are self-paced reading corpora: Natural Stories 
+\citep{futrell2021natural}, Brown \citep{smithlevy2013effect}, and UCL 
+\citep{frank2013reading}.
+Six are eye-tracking corpora: Dundee \citep{kennedy2003dundee}, GECO 
+\citep{cop2017geco}, Provo \citep{luke2018provo}, MECO 
+\citep{siegelman2022meco}, OneStop \citep{berzak2025onestop}, and ZuCo 
+\citep{hollenstein2018zuco}.
+Each self-paced reading corpus provides one measure, and the 
+eye-tracking corpora provide 17, for a total of 20 behavioral measures 
+(Appendix~\ref{app:datasets}).
+% TODO (Boubacar): list the 20 measures exactly. The score table has 
+% fp/gp/tt for Dundee, three entries for MECO, OneStop and Provo 
+% (one labelled "sp": what does it stand for?), two for GECO, and three 
+% for ZuCo that look like reading tasks rather than measures. The old 
+% text ("first-pass duration, go-past time, and total reading time where 
+% available") does not cover ZuCo.
+For each measure, the reading time of a word is its mean over 
+participants.
 We retain words with valid reading times from at least five 
 participants and exclude the first word of each text.
+% TODO (Boubacar): confirm that spillover from the previous word is not 
+% modelled (the controls are word length and frequency only). If so, we 
+% should say it here or in Limitations.
 
-\paragraph{Neural data.}
-We use nine datasets spanning four recording modalities.
-Three contain continuous recordings during naturalistic story 
-listening: electrocorticography \citep{zada2025podcast}, 
-MEG \citep{gwilliams2022neural}, and EEG 
-\citep{broderick2018electrophysiological}.
-Four fMRI datasets measure responses to isolated sentences 
-\citep{pereira2018toward,tuckute2024driving} or audiobooks 
-\citep{li2022lepetitprince,shain2020fmri}, restricted to the 
-language network (Appendix~\ref{app:continuous}).
-We additionally include two datasets measuring N400 amplitudes 
-at sentence-final words 
-\citep{federmeier2007multiple,hubbard2019downstream}, 
-as released by \citet{szewczyk2022context}.
+\paragraph{Model output.}
+The surprisal $S_i$ of a word $w_i$ is the negative log probability 
+that the model assigns to it given the preceding context, summed over 
+its subword tokens.
+We do not apply the correction for tokenizers with leading whitespace 
+\citep{pimentel2024compute,oh2024leading}.
 
-\paragraph{Dataset-level robustness.}
-To determine whether our findings depend on aggregating heterogeneous 
-datasets, we repeat our analyses on two naturalistic datasets 
-independently: Natural Stories self-paced reading and Le Petit 
-Prince fMRI.
+\paragraph{Dissimilarity.}
+For a pair of words $(w_i, w_j)$ with mean reading times $\bar{r}_i$ 
+and $\bar{r}_j$, the model and human dissimilarities are 
+$m_{ij} = |S_i - S_j|$ and $h_{ij} = |\bar{r}_i - \bar{r}_j|$.
+Since surprisal and reading time are single numbers, these 
+dissimilarities are univariate: the track asks whether two words that 
+differ more in surprisal also differ more in reading time.
+The scoring procedure applied to these dissimilarities is described in 
+\S\ref{sec:scoring}.
+% TODO (Yair): report how the resulting behavioral score relates to the 
+% conventional log-likelihood gain from surprisal regression across 
+% models, if we have that comparison.
+
+\subsection{Neural Track}
+\label{sec:neural}
+
+The neural track tests a model's internal representations: the 
+embeddings of a linguistic item are used to predict the pattern of 
+neural activity that the item evokes in the human brain.
+
+\paragraph{Data.}
+We use nine English datasets spanning four recording modalities 
+(electrocorticography, MEG, EEG, and fMRI).
+Three datasets contain continuous recordings during story listening, 
+one each in electrocorticography \citep{zada2025podcast}, MEG 
+\citep{gwilliams2022neural}, and EEG 
+\citep{broderick2018electrophysiological}; in these, an item is a word.
+Four datasets are fMRI recordings: two with isolated sentences 
+\citep{pereira2018toward,tuckute2024driving}, in which an item is a 
+sentence, and two with audiobooks 
+\citep{li2022lepetitprince,shain2020fmri}, in which an item is a 
+sentence or a scan window.
+The remaining two datasets measure N400 amplitudes at sentence-final 
+words \citep{federmeier2007multiple,hubbard2019downstream}, as released 
+by \citet{szewczyk2022context}.
+Unlike the behavioral track, which contains only reading data, the 
+neural track combines listening and reading.
+% TODO (Boubacar): give the number of listening and reading datasets 
+% (listening: the three continuous recordings and the two audiobook fMRI 
+% datasets; reading: Pereira, Tuckute and the two N400 studies?).
+
+For each item, the neural response $\mathbf{y}_i$ is the vector of 
+activity over recording channels or voxels, concatenated across 
+participants.
+Where the recording allows it, we restrict this vector to the language 
+network \citep{lipkin2022probabilistic}: the language-atlas voxels in 
+fMRI and the language-region electrodes in electrocorticography 
+(Appendix~\ref{app:continuous}).
+A language model is a model of language processing, so the relevant 
+comparison is with the brain regions that process language, and not, 
+for example, with auditory or visual regions.
+% TODO (Boubacar): (1) say exactly what the response vector contains for 
+% each dataset (channels x time lags for the continuous recordings? one 
+% N400 amplitude per channel?); (2) say which channels are used for MEG 
+% and EEG, where we do not restrict to the language network; (3) check 
+% that lipkin2022probabilistic is the right citation for the language 
+% atlas in every fMRI dataset.
+
+\paragraph{Model embeddings.}
+For each item, we extract the model's hidden states at every layer, 
+standardize each feature across items \citep{timkey2021allbark}, and 
+concatenate the layers into a single vector $\mathbf{z}_i$.
+We use the whole network because the alternative, scoring each layer of 
+each model separately, multiplies the number of comparisons and gives 
+models with more layers more chances to fit the human data.
+The whole network can be used because the dissimilarities defined below 
+compare vectors of any dimensionality.
+Subword representations are averaged within words, and word 
+representations within sentences or scan windows, except for Tuckute, 
+where we use the final token, and the N400 datasets, where we use the 
+critical word 
+(Appendices~\ref{app:implementation}--\ref{app:continuous}).
+% TODO (Boubacar): why the final token for Tuckute and not the average 
+% over words as in the other sentence-level datasets? Justify it here in 
+% one clause, or use the same pooling everywhere.
+
+\paragraph{Dissimilarity.}
+For a pair of items $(i, j)$, the model and human dissimilarities are 
+the correlation distances 
+$m_{ij} = 1 - \operatorname{corr}(\mathbf{z}_i, \mathbf{z}_j)$ and 
+$h_{ij} = 1 - \operatorname{corr}(\mathbf{y}_i, \mathbf{y}_j)$, where 
+$\operatorname{corr}$ is the Pearson correlation.
+% TODO (Boubacar): did we test another distance, for example cosine, 
+% instead of correlation distance? If so, report in the appendix whether 
+% the results change.
+These dissimilarities compare multivariate patterns, as in 
+representational similarity analysis 
+\citep{kriegeskorte2008rsa,abnar2019blackbox}, and a model contributes 
+one dissimilarity per pair of items whatever the number and width of 
+its layers.
+They are scored with the procedure of \S\ref{sec:scoring}.
 
 \subsection{Quantifying Human--Model Alignment}
+\label{sec:scoring}
 
 Comparing human alignment across heterogeneous language models poses 
 a methodological challenge: models differ in their representational 
@@ -150,64 +241,6 @@ Although word surprisal is already scalar, we extend this framework
 to behavioral data to evaluate both forms of alignment according 
 to a common principle: whether linguistic items that differ in 
 the model also differ in human data.
-
-\paragraph{Behavioral dissimilarity.}
-For a word $w_i$ consisting of $K_i$ subword tokens, we define 
-its surprisal as
-\begin{equation}
-    S_i = -\sum_{k=1}^{K_i}
-    \log p_{\theta}(t_{i,k}\mid t_{<i,k}),
-\end{equation}
-where $t_{i,k}$ denotes the $k$-th subword token of $w_i$, 
-$t_{<i,k}$ denotes all preceding tokens available to the model, 
-and $\theta$ denotes the model parameters.
-Let $\bar{r}_i$ denote the mean human reading time for word $w_i$.
-For a pair of words $(w_i,w_j)$, we define model and human 
-dissimilarities as
-\begin{align}
-    m_{ij} &= |S_i-S_j|, \\
-    h_{ij} &= |\bar{r}_i-\bar{r}_j|.
-\end{align}
-Computing these dissimilarities across all word pairs yields 
-the corresponding model and behavioral RDMs.
-We sum subword log-probabilities and do not apply the correction 
-for tokenizers with leading whitespace 
-\citep{pimentel2024compute,oh2024leading}.
-
-\paragraph{Neural dissimilarity.}
-Let $\mathbf{z}_i^{(\ell)}$ denote the representation of 
-linguistic item $i$ at layer $\ell$ of a model with $L$ hidden 
-layers.
-Following \citet{timkey2021allbark}, we standardize each 
-feature across items and concatenate the resulting 
-representations across all hidden layers:
-\begin{equation}
-    \mathbf{z}_i =
-    \bigoplus_{\ell=1}^{L}
-    \operatorname{zscore}(\mathbf{z}_i^{(\ell)}),
-\end{equation}
-where $\bigoplus$ denotes vector concatenation.
-This allows us to evaluate architectures with different numbers 
-of layers without selecting a particular layer.
-
-Let $\mathbf{y}_i$ denote the neural response pattern associated 
-with item $i$.
-Model and neural dissimilarities are defined using correlation 
-distance:
-\begin{align}
-    m_{ij} &= 1-\operatorname{corr}(\mathbf{z}_i,\mathbf{z}_j),\\
-    h_{ij} &= 1-\operatorname{corr}(\mathbf{y}_i,\mathbf{y}_j),
-\end{align}
-where $\operatorname{corr}$ denotes Pearson correlation.
-Computing these distances across all item pairs yields the 
-corresponding model and neural RDMs.
-
-We average subword representations within words and word 
-representations within sentences or scan windows, except for 
-Tuckute, where we use the final token, and the N400 datasets, 
-where we use the critical word.
-Dataset-specific processing is described in
-Appendices~\ref{app:implementation}--\ref{app:continuous}.
 
 \begin{figure*}[t]
 \centering
@@ -271,6 +304,12 @@ as the median normalized score across the nine neural datasets.
 \end{table*}
 
 \subsection{Assessing the Robustness of Constraint Effects}
+
+\paragraph{Dataset-level robustness.}
+To determine whether our findings depend on aggregating heterogeneous 
+datasets, we repeat our analyses on two naturalistic datasets 
+independently: Natural Stories self-paced reading and Le Petit 
+Prince fMRI.
 
 \paragraph{Benchmark-level comparisons.}
 We quantify associations between model properties and human 
