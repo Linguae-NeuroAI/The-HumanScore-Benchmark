@@ -3,44 +3,34 @@
 AKIN asks whether cognitive constraints make language models more
 human-like, in behavior and in brain activity. Across 113 models, no model
 obtained the highest score on both tracks, including for words with a high
-memory load and in the multiple-demand network. In minimal pairs, no memory
-mechanism raised both scores. Model size, by contrast, had strong and
-opposite associations with the two scores.
+memory load and in the multiple-demand network, and in minimal pairs no
+memory mechanism raised both scores. Model size, by contrast, had strong
+and opposite associations with the two scores.
 
-Our comparison across groups of models reproduces earlier reports: memory-
-and data-constrained models have higher Behavioral Similarity than standard
-models. The minimal pairs indicate that the memory constraints are not the
-cause. Constrained models are typically small, and small models predict
-reading times better; a standard Transformer of the same size lies on the
-Pareto front next to the constrained ones. An evaluation of a cognitively
-constrained model therefore requires a standard model matched in size and
-training. Without it, an effect of model size can be mistaken for an effect
-of the constraint.
+At first sight, our results agree with earlier reports that constrained
+models predict reading behavior better
+\citep{kuribayashi2022context,clark2025linear}: across the benchmark,
+memory- and data-constrained models have higher Behavioral Similarity than
+standard models. The minimal pairs point to a different explanation. When
+only the constraint varies, the advantage disappears, and a standard
+Transformer of the same size lies on the Pareto front next to the
+constrained ones. This is consistent with recent comparisons in which
+attention constraints did not improve the prediction of reading times over
+an unconstrained Transformer
+\citep{bu2026staticlinearattentionconstraints,thamma2025humanlike}. What
+distinguishes the models that best predict behavior thus appears to be
+their small size, and not their constraint.
 
-Why do larger models predict reading behavior less well and neural data
-better? The effect is not explained by the dimensionality of the
-embeddings, since untrained networks score close to zero at every size.
-Size is, however, not separable in our data from how well a model predicts
-text: parameter count and perplexity are almost perfectly correlated
-($\rho=-.95$), and size has no remaining association with either score once
-perplexity is taken into account. We therefore read the effect of size as
-an effect of the quality of the language model. On this reading, the two
-effects have a common origin. Language models are trained to predict the
-next word, and large models do so better than human readers
-\citep{oh2026superhuman}. Reading times reflect how predictable a word is
-to a reader with limited memory and experience, so a model that exceeds
-these limits predicts them less well. The same training makes the internal
-representations of a model capture more of the content of a sentence, and
-we see no sign that they capture more than the language network does:
-Neural Similarity keeps increasing with model quality. A caveat is that the
-two tracks differ in the model readout as well as in the human measure:
-behavior is predicted from the output of the model, and neural data from
-its embeddings. The dissociation may thus lie between what a model predicts
-and what it represents, and not between behavior and brain. Consistent with
-this, surprisal from larger models also predicts fMRI responses less well
-\citep{linschuler2026surprisal}. We did not test this here; future work
-could separate the two accounts by evaluating surprisal against neural data
-and embeddings against behavior.
+Size itself is unlikely to be the relevant property. The number of
+parameters does not suffice to produce these effects: untrained networks
+score close to zero on neural data at every size, although we cannot
+exclude that the dimensionality of the embeddings contributes once a
+network is trained. Across trained models, moreover, size cannot be
+separated from how well a model predicts text: parameter count and
+perplexity are almost perfectly correlated ($\rho=-.95$), and size has no
+remaining association with either score once perplexity is taken into
+account. We therefore read the effect of size as an effect of the quality
+of the language model.
 % TODO (Boubacar): the perplexity analysis is new (Claude, from
 % data/own_bench_seedmean.csv, 113 models, median score per track, mean
 % log-perplexity over reading datasets, rank-based partial correlations):
@@ -49,35 +39,49 @@ and embeddings against behavior.
 % Untrained Pythia: median neural score ~.005 at every size (14M-12B), against
 % .06-.41 after training. Please verify.
 
-The memory mechanisms did not have the same effects. Limiting access to
-earlier context with a hard window tended to lower Behavioral Similarity,
-the more so the shorter the window. Degrading the precision of stored
-information with noisy attention raised it in the largest networks that we
-trained, at a cost in Neural Similarity. This suggests, tentatively, that
-human-like behavior depends more on how information in memory degrades than
-on how much context is accessible. For the data constraint, child-scale
-training improved the prediction of reading times for rare words, as
-expected if large models know rare words too well
-(Table~\ref{tab:matched}), but it did not raise Neural Similarity.
+On this reading, better language models move away from human behavior and
+toward the human brain for related reasons. Language models are trained to
+predict the next word, and large models do so better than human readers
+\citep{oh2026superhuman}. Reading times reflect how predictable a word is
+to a reader with limited memory and experience, so a model that exceeds
+these limits predicts them less well. Neural Similarity, in contrast, does
+not compare predictions: it compares which linguistic items a model and the
+brain treat as similar. To predict the next word well, a model must
+represent the meaning and structure of the preceding context, and the
+language network represents this information too. A better language model
+can therefore be less human-like in what it predicts and more human-like in
+what it represents.
 
-\paragraph{Limitations.}
-Our minimal pairs are limited to models of at most 125M parameters and to
-two training corpora; the constraints may act differently in larger models.
-The soft constraints also replace the rotary position embeddings. All human
-datasets are in English. Normalized scores are not bounded by one, so the
-track scores depend on the use of the median. We did not vary the scoring
-choices (embeddings of the whole network, correlation distance), and the
-analyses of memory load and of the multiple-demand network are exploratory.
+\paragraph{Limitations and future work.}
+This interpretation cannot be separated, in our design, from a difference
+between the tracks: behavior is predicted from the output of the model and
+neural data from its embeddings. The dissociation may thus lie between
+predictions and representations, and not between behavior and brain;
+consistent with this possibility, surprisal from larger models also
+predicts fMRI responses less well \citep{linschuler2026surprisal}.
+Evaluating surprisal against neural data, and embeddings against behavior,
+would separate the two. Our minimal pairs are limited to five memory
+mechanisms, in models of at most 125M parameters trained on two corpora,
+and the soft constraints also replace the rotary position embeddings.
+Constraints may act differently at scale: the only behavioral gain that we
+observed, for noisy attention, appeared in the largest networks, and came
+with lower Neural Similarity. Testing cognitive constraints in larger
+models is therefore a priority. Finally, all human datasets are in English;
+normalized scores are not bounded by one, so that the track scores depend
+on the use of the median; we did not vary the scoring choices (embeddings
+of the whole network, correlation distance); and the analyses of memory
+load and of the multiple-demand network are exploratory.
 % Removed for space (can return in the 12-page final version): the wide
 % confidence intervals on Neural Similarity for noisy attention and the hard
-% window; the untrained networks come from a single model family.
+% window; the untrained networks come from a single model family; the
+% hard-window result; and the minimal-pair result that child-scale training
+% improves the prediction of reading times for rare words (Table matched).
 
 \paragraph{Conclusion.}
 In Marr's terms, behavior and brain activity give complementary evidence
 about the algorithm that a system implements, and a model that shares the
 algorithm of human language processing should be similar to humans in both.
-No current model is: better language models are more similar to the brain
-and less similar to behavior, and the cognitive constraints tested here do
-not raise both similarities. We release AKIN as a public leaderboard with
-this open challenge: a cognitively motivated model that surpasses standard
-language models in predicting both human behavior and brain activity.
+Neither scaling nor the cognitive constraints tested here achieves this. We
+release AKIN as a public leaderboard with this open challenge: a
+cognitively motivated model that surpasses standard language models in
+predicting both human behavior and brain activity.
