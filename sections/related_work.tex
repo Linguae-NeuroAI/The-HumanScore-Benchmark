@@ -1,45 +1,86 @@
 \section{Related Work}
 
 \paragraph{Memory constraints.}
-Several approaches seek to approximate human working-memory limitations 
-in language models.
-Restricting context at inference changes the evidence available to a 
-model \citep{kuribayashi2022context}, whereas training with a constraint 
-allows the model to adapt to its memory limitations
-\citep{timkey2023limited,devarda2024locally,clark2025linear,
-thamma2025humanlike,bu2026staticlinearattentionconstraints}.
-Recency biases favor recent information, hard context windows restrict 
-access to distant tokens, and noisy attention reduces the precision 
-of remembered information \citep{xu2026memory}.
-While previous studies have primarily focused on reading difficulty, 
-we investigate whether these constraints also improve neural alignment.
+Several studies limit a language model's access to context and test the 
+effect on the prediction of reading times.
+Truncating the context at inference improves the fit of surprisal to 
+eye-tracking data in English and Japanese \citep{kuribayashi2022context}, 
+and a recency bias on attention improves the fit on some reading-time 
+corpora but not on others \citep{devarda2024locally}.
+Gains are more consistent when the bias is applied during training 
+\citep{clark2025linear}, and noisy, distance-dependent memory improves 
+the fit on some measures \citep{xu2026memory}.
+Other results are negative: a human-like decay of attention improves 
+language learning but impairs reading-time prediction 
+\citep{thamma2025humanlike}, and in a comparison of several attention 
+constraints, none significantly outperformed an unconstrained 
+Transformer \citep{bu2026staticlinearattentionconstraints}.
+Beyond reading times, a model with a single retrieval head reproduces 
+human interference effects in agreement \citep{timkey2023limited}.
+Each of these studies tests one or two mechanisms on a few behavioral 
+datasets, against its own baseline.
+On the neural side, the amount of context available to a model has been 
+varied to map the context sensitivity of brain regions 
+\citep{jain2018incorporating,caucheteux2021model,pasquiou2023information,pasquiou2023probing,tikochinski2025incremental}, 
+but to our knowledge cognitively motivated memory mechanisms have not 
+been evaluated against fMRI, MEG, or intracranial data.
 
-\paragraph{Developmental constraints.}
-The BabyLM Challenge restricts training to developmentally motivated 
-amounts of linguistic input
-\citep{warstadt2023findings,hu2024secondbabylm}.
-Models trained on small corpora can already capture aspects of human 
-neural responses \citep{hosseini2024artificial}.
-Since training experience and access to context can vary independently, 
-we examine their individual and combined effects.
+\paragraph{Data constraints.}
+The BabyLM Challenge restricts training to the amount of linguistic 
+input available to a child 
+\citep{warstadt2023findings,hu2024secondbabylm}; its most recent edition 
+added reading-time prediction to its evaluation, but no neural data 
+\citep{charpentier2025babylm}.
+On the neural side, a GPT-2 model trained on 100 million words predicts 
+fMRI responses as well as a fully trained one 
+\citep{hosseini2024artificial}.
+Memory constraints and child-scale data have recently been combined, 
+with evaluation on a composite of reading-time and ERP measures 
+\citep{madhyastha2026working}.
+We cross the two constraints in a factorial design and evaluate every 
+model on both tracks.
 
-\paragraph{Behavioral and neural alignment.}
-Although surprisal predicts reading difficulty across languages and 
-experimental paradigms
-\citep{goodkind2018predictive,wilcox2020predictive,wilcox2023testing,
-shain2024large}, better next-word prediction does not necessarily yield 
-better predictions of reading times
-\citep{ohschuler2023twobillion,devarda2023scaling,wilcox2024bigger}.
-In contrast, model representations predict neural responses across 
-recording modalities
-\citep{toneva2019interpreting,schrimpf2021neural,caucheteux2023evidence}, 
-with some correspondence emerging even at initialization 
-\citep{pasquiou2022neural,lin2025vectors}.
-Recent work has identified opposing scaling trends for behavioral 
-and neural alignment within GPT-2 \citep{devarda2026behavioral}, while 
-surprisal from larger models can also predict neural responses more 
-poorly \citep{linschuler2026surprisal}.
-We investigate the generality of these findings across model families 
-and datasets, and whether memory constraints can reconcile behavioral 
-and neural alignment.
+\paragraph{Model size.}
+Surprisal from larger language models fits reading times less well 
+\citep{ohschuler2023why,ohschuler2023twobillion,shain2024large,devarda2023scaling,wilcox2024bigger}.
+For neural data the picture is mixed.
+Within the GPT and GPT-2 family, larger models predict neural data 
+better while predicting behavior worse \citep{devarda2026behavioral}.
+However, surprisal from larger models predicts fMRI data more poorly 
+\citep{linschuler2026surprisal}, the advantage of larger models' 
+embeddings reverses once the predictivity of the untrained network is 
+removed \citep{lin2025vectors}, and model size does not predict brain 
+alignment when the number of features is controlled 
+\citep{alkhamissi-etal-2025-language}.
+Untrained networks already explain part of the neural signal 
+\citep{schrimpf2021neural}, although much of this was shown to reflect 
+similar brain responses to words that occur in both the training and 
+the test data \citep{pasquiou2022neural}.
+The effect of size on neural prediction may therefore partly reflect 
+the dimensionality of the embeddings.
+Our scoring assigns one predictor to each model regardless of its 
+dimensionality, and we compare trained with untrained networks, which 
+allows us to test whether the effect of size survives these controls 
+across 113 models.
+
+\paragraph{Benchmarks of human-likeness.}
+Brain-Score evaluates language models against three neural datasets and 
+one reading-time dataset with linear predictivity 
+\citep{schrimpf2021neural}, and several later studies evaluate models 
+on both behavioral and neural measures 
+\citep{hollenstein2019cognival,merkx2021human,zhang2025mulcogbench,michaelov2024revenge,kuribayashi2025humanlike,alkhamissi-etal-2025-language,devarda2026behavioral}.
+These evaluations cover standard models, and most use regression from 
+model features, where the number of predictors grows with model size.
+Recent work also shows that brain-prediction scores can be inflated by 
+temporal autocorrelation and by positional and lexical confounds 
+\citep{feghhi2024mapping,hadidi2025illusions}.
+AKIN differs in three respects: it includes cognitively constrained 
+models in a factorial design, with standard models matched in size and 
+training corpus; it evaluates all models on both a behavioral and a 
+neural track; and it scores them with a dimensionality-independent 
+method that controls for lexical and positional confounds.
+As in Brain-Score, each score is normalized by the reliability of the 
+human data, here a split-half reference computed with the same 
+procedure, so that scores can be compared and aggregated across 
+datasets and recording modalities.
 
