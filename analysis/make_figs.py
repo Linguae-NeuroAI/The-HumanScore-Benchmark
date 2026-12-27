@@ -6,7 +6,8 @@ import numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from scipy.stats import spearmanr, linregress
 import re
-H = Path(__file__).resolve().parent; ROOT = H.parent
+H = Path(__file__).resolve().parent
+T = H.parent / "tables"; T.mkdir(exist_ok=True); ROOT = H.parent
 # benchmark = public models + our trained suite (own_bench.csv: bench.csv with every Lanni-ni model removed and our models added; user 2026-12-07)
 # seeds of one configuration = one model (user 2026-12-07): data/own_bench_seedmean.csv from seedmean.py (104 models)
 B = pd.read_csv(H / "data/own_bench_seedmean.csv")
@@ -37,7 +38,7 @@ for ax, a, lab in zip(axes, ("reading", "brain"), ("Reading times (20 measures)"
     ax.set_xscale("log"); ax.set_xlabel("Parameters"); ax.set_ylabel({"reading": "Behavioral alignment", "brain": "Neural alignment"}[a]); ax.set_title(lab, fontsize=9)
     ax.text(.03, .04 if a == "brain" else .04, f"Spearman $\\rho$ = {rho.statistic:+.2f}", transform=ax.transAxes, fontsize=8)
 axes[1].legend(frameon=False, fontsize=7, loc="upper left", handletextpad=.2)
-fig.tight_layout(); fig.savefig(H / "figures/fig_scaling.pdf"); plt.close(fig)
+fig.tight_layout(); fig.savefig(H.parent / "figures/fig_scaling.pdf"); plt.close(fig)
 print(pd.DataFrame(out).round(4).to_string(index=False))
 
 fig, ax = plt.subplots(figsize=(5.6, 3.0)); q = C.dropna(subset=["reading", "brain"])
@@ -46,7 +47,7 @@ for g, (name, col, mk) in GROUPS.items():
 ax.set_xlabel("Reading: median normalized score"); ax.set_ylabel("Brain: median normalized score")
 rr = spearmanr(q.reading, q.brain); ax.text(.97, .95, f"$\\rho$ = {rr.statistic:+.2f}", transform=ax.transAxes, ha="right", va="top", fontsize=8)
 ax.legend(frameon=False, fontsize=7.5, loc="center left", bbox_to_anchor=(1.02, .5), handletextpad=.2)
-fig.tight_layout(); fig.savefig(H / "figures/fig_pareto.pdf"); plt.close(fig)
+fig.tight_layout(); fig.savefig(H.parent / "figures/fig_pareto.pdf"); plt.close(fig)
 print("reading vs brain composite: rho %.3f p %.2g n %d" % (rr.statistic, rr.pvalue, len(q)))
 
 # per unit: ceiling, median score, Spearman with size (all models; standard LLMs only)
@@ -84,7 +85,7 @@ for a, title in (("reading", "Reading times"), ("brain", "Brain recordings")):
     for r in U[U.axis == a].itertuples():
         L.append(f"{NAME[r.unit]} & {1000 * r.ceiling:.2f} & {r.median:.2f} & {r.max:.2f} & ${r.rho_size:+.2f}{star(r.p)}$ & ${r.rho_size_std:+.2f}{star(r.p_std)}$\\\\")
     L.append(r"\addlinespace")
-(H / "units_table.tex").write_text("\n".join(L[:-1]) + "\n")
+(T / "units_table.tex").write_text("\n".join(L[:-1]) + "\n")
 
 # ---- appendix: scaling per dataset (one panel per reading measure / neural dataset); U holds the Holm-corrected p values here
 for a, ncol, fn in (("reading", 5, "fig_scaling_reading.pdf"), ("brain", 5, "fig_scaling_brain.pdf")):
@@ -104,7 +105,7 @@ for a, ncol, fn in (("reading", 5, "fig_scaling_reading.pdf"), ("brain", 5, "fig
     h, l = axes[0, 0].get_legend_handles_labels()
     if a == "brain": axes.ravel()[len(units)].legend(h, l, frameon=False, fontsize=6.5, loc="center", handletextpad=.2, markerscale=2)
     else: fig.legend(h, l, frameon=False, fontsize=6.5, loc="upper center", ncol=4, handletextpad=.2, markerscale=2)
-    fig.tight_layout(rect=(.01, .01, 1, .97 if a == "reading" else 1), h_pad=.6, w_pad=.4); fig.savefig(H / "figures" / fn); fig.savefig(H / "figures" / fn.replace(".pdf", ".png"), dpi=110); plt.close(fig)
+    fig.tight_layout(rect=(.01, .01, 1, .97 if a == "reading" else 1), h_pad=.6, w_pad=.4); fig.savefig(H.parent / "figures" / fn); fig.savefig(H.parent / "figures" / fn.replace(".pdf", ".png"), dpi=110); plt.close(fig)
 
 # ---- own matched suite: reading vs brain composite (ceiling-normalised scores), one marker per configuration (mean over seeds)
 O = pd.read_csv(ROOT / "reports/suite/report/own_report/own_fit_input.csv")
@@ -127,7 +128,7 @@ hs += [Line2D([], [], marker=m, ls="", color="#888888", label=s) for s, m in MK.
 hs += [Line2D([], [], marker="o", ls="", color="#888888", label="Pile (filled)"), Line2D([], [], marker="o", ls="", mfc="none", color="#888888", label="BabyLM (open)")]
 ax.legend(handles=hs, frameon=False, fontsize=7, loc="center left", bbox_to_anchor=(1.02, .5))
 ax.set_xlabel("Reading: median normalized score"); ax.set_ylabel("Brain: median normalized score")
-fig.tight_layout(); fig.savefig(H / "figures/fig_own_pareto.pdf"); plt.close(fig)
+fig.tight_layout(); fig.savefig(H.parent / "figures/fig_own_pareto.pdf"); plt.close(fig)
 print(OC.groupby(["corpus", "size", "type"])[["reading", "brain"]].mean().round(3).to_string())
 
 # ---- sensitivity of the pooled (independence) constraint effects to the Bu et al. standard Transformers in the reference groups
@@ -197,7 +198,7 @@ for ax, P, ttl, let in zip(axes, (P1, P2), ("All Datasets", "Natural Stories & L
 h1 = [Line2D([], [], marker="o", ls="", color=c, label=n, ms=6) for n, c in PCOL.values()]
 h2 = [plt.scatter([], [], s=12 + 26 * (e - 7), color="#aaaaaa", label=l) for e, l in ((8, "100M"), (9, "1B"), (10, "10B"))]
 fig.legend(handles=h1 + h2, fontsize=7, loc="upper center", ncol=7, frameon=False, columnspacing=1.2, handletextpad=.2)
-fig.tight_layout(rect=(0, 0, 1, .93)); place_labels(LAB, 6.3); fig.savefig(H / "figures/fig_pareto_ab.pdf"); fig.savefig(H / "figures/fig_pareto_ab.png", dpi=110); plt.close(fig)
+fig.tight_layout(rect=(0, 0, 1, .93)); place_labels(LAB, 6.3); fig.savefig(H.parent / "figures/fig_pareto_ab.pdf"); fig.savefig(H.parent / "figures/fig_pareto_ab.png", dpi=110); plt.close(fig)
 
 # ---- Figure 3 (page 3 of the figures PDF): where could the constraints help? (A) DLT-hard pairs, (B) rare-word pairs, (C) MD network
 import glob, os, re
@@ -256,7 +257,7 @@ _rows = []
 for ds, lab in (("pereira", "Pereira, fMRI$^{a}$"), ("lpp", "Le Petit Prince, fMRI"), ("ns_fmri", "Natural Stories, fMRI"), ("podcast", "Podcast, ECoG")):
     q = MD[MD.dataset == ds].pivot(index="model_id", columns="network", values="raw").dropna()
     _rows.append(f"{lab} & {MD[MD.dataset == ds].model_id.nunique()} & ${_ceil[ds][0]}$ & ${_ceil[ds][1]}$ & ${q.corr(method='spearman').loc['lang', 'md']:.2f}$ \\\\")
-(H / "md_table.tex").write_text("\n".join(_rows) + "\n"); print("md_table.tex:", *_rows, sep="\n")
+(T / "md_table.tex").write_text("\n".join(_rows) + "\n"); print("md_table.tex:", *_rows, sep="\n")
 print("MD models per dataset/network:", MD.groupby(["dataset", "network"]).model_id.nunique().to_dict())
 PA = pd.DataFrame({"y": DL[(DL.dataset == "naturalstories") & (DL.bin == "any-hard")].set_index("model_id").norm, "x": PD["any-hard"]}).dropna().join(M2)
 PB = pd.DataFrame({"y": FQ[FQ.bin == "any-hard"].groupby("model_id").norm.median(), "x": PF["any-hard"]}).dropna().join(M2)
@@ -276,7 +277,7 @@ for ax, P, let, ttl, xl in zip(axes, (PA, PB, PC), "ABC", ("Syntactic memory loa
     print("panel", let, "n", len(P), "rho", round(spearmanr(P.x, P.y).statistic, 3), "front", [short(m) for m in F.index])
 h1 = [Line2D([], [], marker="o", ls="", color=c, label=n, ms=5) for n, c in PCOL.values()]
 fig.legend(handles=h1, fontsize=7.5, loc="upper center", ncol=4, frameon=False, handletextpad=.2)
-fig.tight_layout(rect=(0, 0, 1, .93)); place_labels(LAB, 6.3); fig.savefig(H / "figures/fig_where.pdf"); fig.savefig(H / "figures/fig_where.png", dpi=100); plt.close(fig)
+fig.tight_layout(rect=(0, 0, 1, .93)); place_labels(LAB, 6.3); fig.savefig(H.parent / "figures/fig_where.pdf"); fig.savefig(H.parent / "figures/fig_where.png", dpi=100); plt.close(fig)
 
 def reg(d, y, lab, fe=None):
     d = d[d.valid_constraint != False].dropna(subset=[y]); f = f"{y} ~ memory * data + log_params" + (f" + {fe}" if fe else "")

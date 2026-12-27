@@ -7,7 +7,8 @@
                      $SCRATCH/pipeline_state/md_rescore)."""
 from pathlib import Path
 import numpy as np, pandas as pd
-H = Path(__file__).resolve().parent; S = H.parent / "reports/suite"
+H = Path(__file__).resolve().parent
+T = H.parent / "tables"; T.mkdir(exist_ok=True); S = H.parent / "reports/suite"
 def star(p): return "^{***}" if p < .001 else "^{**}" if p < .01 else "^{*}" if p < .05 else ""
 def num(v, d=3):
     s = f"{v:+.{d}f}"; return s.replace("+0.", "+.").replace("-0.", "-.")
@@ -47,7 +48,7 @@ L += [r"\addlinespace", r"\multicolumn{5}{@{}l}{\textit{One dataset on each side
 for ax, lab in (("Behavior", "Behavior, Natural Stories SPR"), ("Brain", "Brain, Le Petit Prince fMRI")):
     L.append(f"\\quad {lab} & " + " & ".join(cellh(get(tp, t, axis=ax)) for t in T) + r" \\")
 n = b.groupby("axis")[["n_models", "n_units"]].first()
-(H / "pooled_table.tex").write_text("\n".join(L) + "\n"); print(n.to_string()); print("\n".join(L))
+(T / "pooled_table.tex").write_text("\n".join(L) + "\n"); print(n.to_string()); print("\n".join(L))
 
 # ---------------- appendix: robustness of the pooled fit (robust_fits.R -> data/robust_coefficients.csv)
 r = pd.read_csv(H / "data/robust_coefficients.csv")
@@ -65,7 +66,7 @@ for s, lab in LAB.items():
     q = r[r.spec == s]; nm = int(q.n_models.iloc[0])
     cells = [("--" if ((s == "noabove1" and ax == "Behavior") or (s == "corpus" and ax == "Brain")) else cell(get(q, t, axis=ax))) for ax in ("Behavior", "Brain") for t in ("memory", "data")]
     R.append(f"{lab} & {nm} & " + " & ".join(cells) + r" \\")
-(H / "robust_table.tex").write_text("\n".join(R) + "\n"); print("\n".join(R))
+(T / "robust_table.tex").write_text("\n".join(R) + "\n"); print("\n".join(R))
 
 # ---------------- appendix: context use of our models (reports/suite/ns_own/context: ctx_curve.py + analyze.py, Natural Stories text,
 # context truncated to the last k words; mean over seeds). s_full: mean word surprisal with full context (nats); k90: words of context
@@ -83,7 +84,7 @@ for corpus, cname in (("pile", "Pile"), ("babylm", "BabyLM")):
             m = q[["s_full", "k90", "long"]].mean()
             CX.append(f"{cname + ', ' + size if first else ''} & {tn} & {len(q)} & {m.s_full:.2f} & {m.k90:.0f} & {round(m.long, 3) + 0.0:.3f} \\\\"); first = False
         CX.append(r"\addlinespace")
-(H / "context_table.tex").write_text("\n".join(CX[:-1]) + "\n")
+(T / "context_table.tex").write_text("\n".join(CX[:-1]) + "\n")
 
 # ---------------- appendix: untrained (step0) vs trained Pythia-deduped, 9 brain datasets (untrained_pythia.py -> data/untrained_pythia.csv)
 from scipy.stats import spearmanr
@@ -96,7 +97,7 @@ for ds, nm in UN.items():
     w = up[up.dataset == ds].pivot_table(index="n_params", columns="revision", values="score_norm"); x = np.log10(w.index.values)
     rho = lambda y: spearmanr(x, y).statistic
     UT.append(f"{nm} & {w['main'].median():.3f} & {w['step0'].median():.3f} & ${rho(w['main']):+.2f}$ & ${rho(w['step0']):+.2f}$ & ${rho(w['main'] - w['step0']):+.2f}$ \\\\")
-(H / "untrained_table.tex").write_text("\n".join(UT) + "\n")
+(T / "untrained_table.tex").write_text("\n".join(UT) + "\n")
 
 # ---------------- appendix: Pereira, sentence vector x context x score (experiments/lin2025_pereira/export_paper.py -> data/lin2025_pereira.csv)
 lp = pd.read_csv(H / "data/lin2025_pereira.csv")
@@ -106,7 +107,7 @@ for r in lp.itertuples():
            ("final word", "alone"): "Final word, sentence alone", ("sentence mean", "alone"): "Sentence mean, sentence alone (benchmark)"}[(r.vec, r.ctx)]
     LT.append(f"{lab} & {r.rsa_share:.2f} & ${r.rsa_rho:+.2f}$ & {r.rsa_pc_share:.2f} & ${r.rsa_pc_rho:+.2f}$ & "
               f"${r.ridge_gain_trained:+.3f}$ / ${r.ridge_gain_untrained:+.3f}$ & ${r.ridge_rho:+.2f}$ \\\\")
-(H / "lin_table.tex").write_text("\n".join(LT) + "\n")
+(T / "lin_table.tex").write_text("\n".join(LT) + "\n")
 
 # ---------------- appendix: Pereira ridge, folds of passages vs single sentences (experiments/lin2025_pereira/sfold_compare.py -> data/lin2025_folds.csv)
 lf = pd.read_csv(H / "data/lin2025_folds.csv"); lf = lf[lf.cond == "best"]
@@ -115,7 +116,7 @@ for (vec, ctx), lab in ((("final word", "passage"), "Final word, passage context
                         (("final word", "alone"), "Final word, sentence alone"), (("sentence mean", "alone"), "Sentence mean, sentence alone (benchmark)")):
     c = [lf[(lf.vec == vec) & (lf.ctx == ctx) & (lf.folds == f)].iloc[0] for f in ("passage", "sentence")]
     LF.append(f"{lab} & " + " & ".join(f"${q.gain_trained:+.3f}$ / ${q.gain_untrained:+.3f}$ & ${q.rho:+.2f}$" for q in c) + r" \\")
-(H / "linfolds_table.tex").write_text("\n".join(LF) + "\n")
+(T / "linfolds_table.tex").write_text("\n".join(LF) + "\n")
 
 # ---------------- matched (user 2026-12-15; five constraint types 2026-12-18): one column per outcome, one row per attention type and its
 # interaction with BabyLM (fx_type fits of matched_fits.R -> data/matched_coef.csv), the memory coefficient of the fit on the three soft
@@ -146,8 +147,8 @@ dz = []
 dz += row("Soft constraints, one indicator", "fx_cls", "Memory")
 dz += row(r"Noisy attention $\times$ $\log_{10}$ params", "noisy_size", "Memory:ls_c"); dz += row(r"Noisy attention, per step of $\lambda$", "dose_noisy", "lam_c")
 dz += row(r"Hard window $\times$ $\log_{10}$ params", "ngram_size", "Memory:ls_c"); dz += row("Hard window, per doubling of the field", "dose_ngram", "rf_c", last=True)
-(H / "dose_table.tex").write_text("\n".join(dz) + "\n")
-(H / "matched_table.tex").write_text("\n".join(out) + "\n"); print("\n".join(out))
+(T / "dose_table.tex").write_text("\n".join(dz) + "\n")
+(T / "matched_table.tex").write_text("\n".join(out) + "\n"); print("\n".join(out))
 print(mc[mc.level.isin(["fx_type", "noisy", "ngram"])].drop_duplicates(["analysis", "axis", "level"])[["analysis", "axis", "level", "n_models", "n_measures", "re"]].to_string())
 
 # ---------------- appendix: families of the benchmark (family_list.tex), from the rows of the former per-model table (model_table_rows.tex)
@@ -170,7 +171,7 @@ for (g, f), d in fam.items():
     ref = {"BabyLM": r"\citep{warstadt2023findings,hu2024secondbabylm}", "Llama 3.2": r"\citep{grattafiori2024llama3}", "Ministral 3": r"\citep{mistral2025mistral3}"}.get(f, d["ref"])
     name = {"Llama 3.2": "Llama 3.1 and 3.2", "BabyLM": "Submissions and baselines"}.get(f, f) + (", standard baselines" if (g, f) == ("Standard LLMs", "Forgetting Tr.") else "")
     FL.append(f"\\quad {name} & {d['n']} & {rng} & {ref} \\\\")
-(H / "family_list.tex").write_text("\n".join(FL) + "\n"); print("\n".join(FL)); assert sum(d["n"] for d in fam.values()) == 113
+(T / "family_list.tex").write_text("\n".join(FL) + "\n"); print("\n".join(FL)); assert sum(d["n"] for d in fam.values()) == 113
 
 # ---------------- appendix: Hugging Face identifiers of the 80 public models (added for the review, 2026-12-22)
 bm = pd.read_csv(H / "data/own_bench_seedmean.csv", dtype={"revision": str})
@@ -182,4 +183,4 @@ for g, q in bm.groupby("group", sort=False):
     ids = ", ".join(tt(m) + (rf" (revision {tt(r)})" if r != "main" else "") for m, r in zip(q.model_id, q.revision))
     ID.append(rf"\emph{{{GN[g]}}} ({len(q)}): {ids}.")
 assert len(bm) == 80
-(H / "model_ids.tex").write_text("\n\n".join(ID) + "\n"); print(len(bm), "public model ids")
+(T / "model_ids.tex").write_text("\n\n".join(ID) + "\n"); print(len(bm), "public model ids")

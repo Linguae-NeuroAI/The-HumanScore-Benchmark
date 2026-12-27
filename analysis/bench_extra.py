@@ -7,7 +7,8 @@ import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 from scipy.stats import spearmanr, linregress, binomtest
 from scipy.cluster.hierarchy import linkage, fcluster, leaves_list
 import statsmodels.formula.api as smf
-H = Path(__file__).resolve().parent; ROOT = H.parent
+H = Path(__file__).resolve().parent
+T = H.parent / "tables"; T.mkdir(exist_ok=True); ROOT = H.parent
 pd.set_option("display.width", 250); pd.set_option("display.max_rows", 200)
 B = pd.read_csv(H / "data/own_bench_seedmean.csv")
 B = B[~((B.dataset == "lpp_fmri") & B.model_id.str.startswith("mistralai/Ministral-3"))]
@@ -56,7 +57,7 @@ for own, g in W.groupby("own"):
         nm = SER[r.lineage] + (f" ({r.corpus})" if r.corpus else "")
         L.append(f"{nm} & {r.n} & {fmt_n(r.lo)}--{fmt_n(r.hi)} & {r.reading_exp}/{r.reading_k} & ${r.reading_slope:+.2f}$ & {r.brain_exp}/{r.brain_k} & ${r.brain_slope:+.2f}$\\\\")
     L.append(r"\addlinespace")
-(H / "family_table.tex").write_text("\n".join(L[:-1]).replace("{6}", "{7}") + "\n")
+(T / "family_table.tex").write_text("\n".join(L[:-1]).replace("{6}", "{7}") + "\n")
 
 # ------------------------------------------------------------------ 2. agreement between datasets
 P = B.pivot_table(index="model_id", columns="dataset", values="score_norm"); R = P.corr(method="spearman", min_periods=50)
@@ -101,7 +102,7 @@ for a, ttl in (("reading", "Reading times"), ("brain", "Brain recordings")):
         rng = f"${r.lo:+.2f}$ to ${r.hi:+.2f}$" if r.n > 1 else "--"
         L.append(f"{r.type} & {r.n} & ${r.rho:+.2f}$ & {rng} & ${r.slope:+.2f}$\\\\")
     L.append(r"\addlinespace")
-(H / "type_table.tex").write_text("\n".join(L[:-1]) + "\n")
+(T / "type_table.tex").write_text("\n".join(L[:-1]) + "\n")
 
 # ------------------------------------------------------------------ 4. reliability
 O = pd.read_csv(ROOT / "reports/suite/report/own_report/own_bench_all.csv"); O = O[O.family == "attnc"].copy(); O["axis"] = O.modality.map({"behavioral": "reading", "neural": "brain"})
