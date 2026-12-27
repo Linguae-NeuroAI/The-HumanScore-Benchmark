@@ -14,10 +14,12 @@
 \maketitle
 
 \begin{abstract}
-Two lines of work aim to make language models more human-like: imposing architectural constraints inspired by human working memory and restricting training to child-scale linguistic input, as in the BabyLM Challenge. Do these constraints bring models closer to humans? We introduce \textit{\textbf{HumanScore-Language}}, a benchmark of 113 language models organized in a $2\times2$ design crossing memory and data constraints, evaluated against 20 measures of human reading behavior and nine neural datasets. At matched model size, memory-constrained models tend to exhibit better behavioral alignment but poorer neural alignment. These effects, however, are fragile and do not consistently emerge when individual memory constraints are compared against standard Transformers of the same size and training corpus. None of the tested constraints reliably improves both forms of alignment, even when focusing on words with high syntactic memory demands, rare words, or a brain network associated with working memory. %% More broadly, we find a systematic dissociation between behavioral and neural alignment: no model leads on both, and increasing model size is associated with poorer behavioral alignment but better neural alignment.%%
-Together, our findings motivate the development of new memory-constrained architectures that can reconcile behavioral and neural alignment in language models.
+Two lines of work aim to make language models more human-like: imposing architectural constraints inspired by human working memory and restricting training to child-scale linguistic input, as in the BabyLM Challenge. Do these constraints bring models closer to humans? We study this by developing a new benchmark that we call \textit{\textbf{HumanScore-Language}}, evaluating 113 language models organized in a $2\times2$ design crossing memory and data constraints, evaluated against 20 measures of human reading behavior and nine neural datasets. At matched model size, memory-constrained models tend to exhibit better behavioral alignment but poorer neural alignment. These effects, however, are fragile and do not consistently emerge when individual memory constraints are compared against standard Transformers of the same size and training corpus. None of the tested constraints reliably improves both forms of alignment, even when focusing on words with high syntactic memory demands, rare words, or a brain network associated with working memory. Together, our findings motivate the development of new memory-constrained architectures that can reconcile behavioral and neural alignment in language models.
 
 \end{abstract}
+
+%% More broadly, we find a systematic dissociation between behavioral and neural alignment: no model leads on both, and increasing model size is associated with poorer behavioral alignment but better neural alignment.%%
+
 
 \section{Introduction}
 
@@ -710,24 +712,14 @@ Our controlled comparisons are restricted to models of at most
 are in English.
 Whether larger models adapt differently to the same memory 
 constraints remains an open question.
-Moreover, behavioral and neural alignment are assessed using 
-different model features (surprisal and hidden representations), 
-often on different linguistic stimuli.
-The observed dissociation may therefore reflect differences 
-in model features as well as differences in human measures.
-Future studies should examine behavioral and neural responses 
-to the same stimuli and systematically vary the model features 
-used to predict them.
 The soft constraints also replace the rotary position embeddings 
 of the standard model, so these comparisons change the positional 
 encoding as well.
 For noisy attention and the hard window, the neural confidence 
-intervals are wide, and noisy networks are evaluated with their 
-noise (averaged over 100 draws); we did not score their 
-noise-free activations.
+intervals are wide.
 Our analyses of high cognitive demands are exploratory and 
 should be interpreted accordingly.
-
+    
 \section{Conclusion}
 From the perspective of Marr's framework, correspondence with 
 human behavior and brain activity provides complementary 
