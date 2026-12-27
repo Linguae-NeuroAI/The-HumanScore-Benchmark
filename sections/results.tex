@@ -29,18 +29,29 @@ parameter count.}
 \label{tab:pooled}
 \end{table*}
 
-We first examine whether memory and developmental constraints are 
-associated with greater Behavioral and Neural Similarity across the 
-models in our benchmark. We then assess the robustness of memory 
-constraint effects through controlled comparisons with standard 
-Transformers, including under conditions associated with greater 
-cognitive demands. Finally, we examine how model size relates to 
-both Behavioral and Neural Similarity and whether the same models can achieve 
-high Behavioral and Neural Similarity.
-
+We evaluated the 113 models on the two tracks of AKIN. We first compare
+all models on Behavioral and Neural Similarity jointly, and find that no
+model, and in particular no cognitively constrained model, obtains the
+highest score on both (\S\ref{sec:results-pareto}). We then ask whether an
+advantage of constrained models might be hidden by the way the scores are
+computed. Differences between constrained and standard models might show
+only where the load on memory is high: on working memory, which the memory
+constraints target, or on long-term memory, which depends on the amount of
+training data. They might also show only in brain regions associated with
+domain-general working memory, in place of the language network
+(\S\ref{sec:results-where}). Next, because the models in the benchmark
+differ from one another in many respects at once, we conduct a controlled,
+minimal-pair analysis on a subset of the models: Transformers that we
+trained so that a constrained model and its standard counterpart differ
+only in the constraint (\S\ref{sec:results-matched}). Finally, we show that
+model size has opposite effects on the two scores: larger models are more
+similar to the brain and less similar to behavior
+(\S\ref{sec:results-scale}). This dissociation poses a challenge for
+cognitively constrained models, which would have to improve both scores at
+once.
 
 \subsection{Similarity of Cognitively Constrained Models}
-\label{sec:results-pooled}
+\label{sec:results-pareto}
 
 \begin{table*}[t]
 \centering
