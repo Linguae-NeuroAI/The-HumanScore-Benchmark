@@ -2,7 +2,7 @@
 
 Run:  python analysis/make_fig1.py          -> figures/fig_overview.png
 The bars, patterns and matrices of panel C are illustrative values. The dots of panel D are the 113 models of the
-benchmark (median normalized score per track, analysis/data/own_bench_seedmean.csv, as in Figure 2).
+benchmark, coloured by group (median normalized score per track, analysis/data/own_bench_seedmean.csv, as in Figure 2).
 Group names and counts are those of the manuscript text (Section 3).
 """
 from pathlib import Path
@@ -191,11 +191,16 @@ def draw():
     D.text(px - 0.09, py + ph / 2, "Behavioral Similarity", fontsize=8, fontweight="bold", ha="center", va="center", rotation=90)
     # the 113 models of the benchmark: median normalized score per track (the two scores of Figure 2), both axes from 0,
     # with room above the best model on each axis for the ideal model
-    S = pd.read_csv(H / "data/own_bench_seedmean.csv").groupby(["model_id", "modality"]).score_norm.median().unstack()
+    B = pd.read_csv(H / "data/own_bench_seedmean.csv")
+    S = B.groupby(["model_id", "modality"]).score_norm.median().unstack()
     assert len(S) == 113 and S.notna().all().all()
+    grp = B.drop_duplicates("model_id").set_index("model_id").group.reindex(S.index)
     xs = px + pw * S.neural / (1.22 * S.neural.max())
     ys = py + ph * S.behavioral / (1.22 * S.behavioral.max())
-    D.scatter(xs, ys, s=7, fc="#9A9A9A", ec="white", lw=0.25, zorder=3)
+    # coloured by group, with the colours of panel B and of Figures 2-4 (standard models first, so the smaller groups stay visible)
+    for g, k in (("LLM", "std"), ("Memory-Constrained", "mem"), ("BabyLM", "dat"), ("Constrained-BabyLM", "both")):
+        m = (grp == g).to_numpy(); assert m.any()
+        D.scatter(xs[m], ys[m], s=8, fc=G[k], ec="white", lw=0.25, alpha=0.9, zorder=3)
     D.text(px + pw * 0.33, py + ph * 0.10, "the 113 models", fontsize=7, ha="center", va="center", color=GREY, linespacing=1.0)
     D.scatter([px + pw * 0.92], [py + ph * 0.92], marker="*", s=110, fc="black", ec="none", zorder=4)
     D.text(px + pw * 0.88, py + ph * 0.77, "ideal\nmodel", fontsize=7, ha="center", va="center", linespacing=1.0)
