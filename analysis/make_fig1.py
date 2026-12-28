@@ -1,16 +1,19 @@
 """Figure 1 (overview schematic). Hand-drawn with matplotlib; only panel D reads data.
 
 Run:  python analysis/make_fig1.py          -> figures/fig_overview.png
-The bars, patterns and matrices of panel C are illustrative values. The dots of panel D are the 113 models of the
+The bars, patterns and matrices of panel C are a real example (GPT-2; four words of Natural Stories and four words of the
+Podcast story), read from data/fig1_example.json, which make_fig1_data.py writes from the results tree. The dots of panel D are the 113 models of the
 benchmark, coloured by group (median normalized score per track, analysis/data/own_bench_seedmean.csv, as in Figure 2).
 Group names and counts are those of the manuscript text (Section 3).
 """
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.colors import to_rgb
+from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
 
 H = Path(__file__).resolve().parent
@@ -19,7 +22,7 @@ G = {"std": "#2F6FD0", "mem": "#C8452F", "dat": "#3E9B4F", "both": "#7B55C7"}
 GREY, LG = "#6B6B6B", "#C9C9C9"
 MODEL, HUMAN, HUMAN_TXT = "#12808F", "#D9791A", "#A85A0B"
 FW, FH = 7.1, 5.45          # inches: full page width
-WORDS = ["the", "cat", "chased", "dog"]
+EX = json.loads((H / "data/fig1_example.json").read_text())   # real example of panel C
 
 
 def tint(color, v):
@@ -68,8 +71,10 @@ def draw():
                 node(xi[i], YI, oni, r=0.028)
         node(xc, YC, True)
         adj = model - brain == 1
-        A.text(xi[brain] - (0.012 if adj else 0), YI - 0.075, "brain", fontsize=7, ha=("right" if adj else "center"), va="center")
-        A.text(xi[model] + (0.012 if adj else 0), YI - 0.075, "model", fontsize=7, ha=("left" if adj else "center"), va="center")
+        # brain and chip icons of the earlier version of the figure (figures/icons, cropped from _attic/fig_overview_page.png)
+        for xx, name in ((xi[brain] - (0.028 if adj else 0), "brain"), (xi[model] + (0.028 if adj else 0), "chip")):
+            A.add_artist(AnnotationBbox(OffsetImage(plt.imread(H.parent / "figures/icons" / f"{name}.png"), zoom=0.14, resample=True),
+                                        (xx, YI - 0.082), frameon=False, pad=0, zorder=4))
         yb = YI - 0.15                     # bracket: distance between the two implementations
         A.plot([xi[brain], xi[model]], [yb, yb], color="black", lw=0.9)
         for xx in (xi[brain], xi[model]):
@@ -101,77 +106,86 @@ def draw():
                 B.add_patch(Rectangle((x + j * cw, y + (n - 1 - i) * ch), cw, ch, fc="none", ec=LG, lw=0.3))
 
     def cylinder(x, y, w, discs, color):
-        h = 0.04
+        h = 0.052
         for k in range(discs):
             yy = y + k * h
             B.add_patch(Rectangle((x, yy), w, h, fc=color, ec="none", alpha=0.35, zorder=2 + k))
-            B.add_patch(Ellipse((x + w / 2, yy), w, 0.028, fc=color, ec="white", lw=0.4, zorder=2 + k))
-            B.add_patch(Ellipse((x + w / 2, yy + h), w, 0.028, fc=color, ec="white", lw=0.4, zorder=3 + k))
+            B.add_patch(Ellipse((x + w / 2, yy), w, 0.036, fc=color, ec="white", lw=0.4, zorder=2 + k))
+            B.add_patch(Ellipse((x + w / 2, yy + h), w, 0.036, fc=color, ec="white", lw=0.4, zorder=3 + k))
 
-    cells = [(0.16, 0.45, "std", "Standard", "62 models", False, 3),
-             (0.585, 0.45, "dat", "Data-constrained", "14 models", False, 1),
-             (0.16, 0.02, "mem", "Memory-constrained", "25 models", True, 3),
-             (0.585, 0.02, "both", "Memory- and data-\nconstrained", "12 models", True, 1)]
+    cells = [(0.16, 0.45, "std", "Standard", "62\nmodels", False, 3),
+             (0.585, 0.45, "dat", "Data-constrained", "14\nmodels", False, 1),
+             (0.16, 0.02, "mem", "Memory-constrained", "25\nmodels", True, 3),
+             (0.585, 0.02, "both", "Memory- and data-\nconstrained", "12\nmodels", True, 1)]
     for x, y, k, name, n, lim, discs in cells:
         B.add_patch(FancyBboxPatch((x, y), 0.405, 0.40, boxstyle="round,pad=0,rounding_size=0.02", fc="white", ec=G[k], lw=1.3))
         B.text(x + 0.03, y + 0.375, name, fontsize=8, ha="left", va="top", linespacing=0.95)
-        cylinder(x + 0.20, y + 0.075, 0.07, discs, G[k])
-        att_icon(x + 0.295, y + 0.065, 0.085, G[k], lim)
-        B.text(x + 0.03, y + 0.10, n, fontsize=7, ha="left", va="center", color=GREY)
-        B.text(x + 0.235, y + 0.03, "data", fontsize=7, ha="center", va="center", color=GREY)
-        B.text(x + 0.3375, y + 0.03, "attention", fontsize=7, ha="center", va="center", color=GREY)
+        cylinder(x + 0.145, y + 0.08, 0.095, discs, G[k])
+        att_icon(x + 0.272, y + 0.065, 0.112, G[k], lim)
+        B.text(x + 0.03, y + 0.11, n, fontsize=7, ha="left", va="center", color=GREY, linespacing=1.0)   # count on two lines: room for the icons
+        B.text(x + 0.1925, y + 0.03, "data", fontsize=7, ha="center", va="center", color=GREY)
+        B.text(x + 0.328, y + 0.03, "attention", fontsize=7, ha="center", va="center", color=GREY)
 
     # ------------------------------------------------------------ C: two tracks, one procedure
     C = panel([0.025, 0.03, 0.725, 0.42])
 
-    def matrix(x, y, w, seed, color):
-        r = np.random.default_rng(seed); n = 4
-        m = r.uniform(0.2, 1, (n, n)); m = (m + m.T) / 2; np.fill_diagonal(m, 0)
+    def matrix(x, y, w, M, color):
+        """4 x 4 dissimilarity matrix of the example, shaded from its smallest to its largest off-diagonal entry."""
+        m = np.asarray(M, float); n = len(m); o = m[~np.eye(n, dtype=bool)]
+        m = 0.25 + 0.75 * (m - o.min()) / (o.max() - o.min()); np.fill_diagonal(m, 0)
         cw = w / n; ch = cw * C.asp
         for i in range(n):
             for j in range(n):
                 C.add_patch(Rectangle((x + j * cw, y + (n - 1 - i) * ch), cw, ch, fc=tint(color, 0.08 + 0.92 * m[i, j]), ec="white", lw=0.5))
 
-    def hbars(x, y, w, h, vals, color, words=True):
-        n = len(vals); rh = h / n
+    def hbars(x, y, w, h, raw, color, words=None, fmt="{:.1f}"):
+        vals = np.asarray(raw, float) / np.max(raw); n = len(vals); rh = h / n   # bar length relative to the largest value
         for i, v in enumerate(vals):
             yy = y + (n - 1 - i) * rh
             C.add_patch(Rectangle((x, yy + rh * 0.18), w * v, rh * 0.64, fc=color, ec="none"))
+            # the value itself: inside the bar when it fits, after it otherwise
+            if v > 0.45:
+                C.text(x + w * v - 0.004, yy + rh / 2, fmt.format(raw[i]), fontsize=5.5, ha="right", va="center", color="white")
+            else:
+                C.text(x + w * v + 0.004, yy + rh / 2, fmt.format(raw[i]), fontsize=5.5, ha="left", va="center", color=GREY)
             if words:
-                C.text(x - 0.008, yy + rh / 2, WORDS[i], fontsize=7, ha="right", va="center")
+                C.text(x - 0.008, yy + rh / 2, words[i], fontsize=7, ha="right", va="center")
         C.plot([x, x], [y, y + h], color="black", lw=0.6)
 
-    def strips(x, y, w, h, seed, color, words=True, ncol=14):
-        r = np.random.default_rng(seed); n = 4; rh = h / n; cw = w / ncol
+    def strips(x, y, w, h, M, color, words=None):
+        """Feature values of the example (z-scores), shaded from -2 to +2."""
+        M = np.asarray(M, float); n, ncol = M.shape; rh = h / n; cw = w / ncol
         for i in range(n):
             yy = y + (n - 1 - i) * rh
             for j in range(ncol):
-                C.add_patch(Rectangle((x + j * cw, yy + rh * 0.12), cw, rh * 0.76, fc=tint(color, r.uniform(0.08, 1.0)), ec="none"))
+                v = 0.08 + 0.92 * float(np.clip((M[i, j] + 2) / 4, 0, 1))
+                C.add_patch(Rectangle((x + j * cw, yy + rh * 0.12), cw, rh * 0.76, fc=tint(color, v), ec="none"))
             if words:
-                C.text(x - 0.008, yy + rh / 2, WORDS[i], fontsize=7, ha="right", va="center")
+                C.text(x - 0.008, yy + rh / 2, words[i], fontsize=7, ha="right", va="center")
 
     C.text(0.175, 0.975, "Model", fontsize=9, ha="center", va="center", color=MODEL)
     C.text(0.515, 0.975, "Dissimilarity between words", fontsize=8, ha="center", va="center")
     C.text(0.855, 0.975, "Human", fontsize=9, ha="center", va="center", color=HUMAN_TXT)
     MW, HH, XM, XH = 0.105, 0.22, 0.315, 0.61
-    rows = [(0.62, "Behavioral track", "output: surprisal (S)", "reading times (RT)",
-             ("surprisal distance", "|S(cat) \u2212 S(dog)|"), ("reading-time distance", "|RT(cat) \u2212 RT(dog)|"),
+    rows = [(0.62, "Behavioral track", "output: surprisal (S, nats)", "reading times (RT)",
+             ("surprisal distance", "|S(i) \u2212 S(j)|"), ("reading-time distance", "|RT(i) \u2212 RT(j)|"),
              "self-paced reading (3)\neye tracking (17)", "bars", "Behavioral\nSimilarity"),
             (0.15, "Neural track", "embeddings (all layers)", "brain activity (language network)",
-             ("embedding distance", "1 \u2212 corr(cat, dog)"), ("neural distance", "1 \u2212 corr(cat, dog)"),
+             ("embedding distance", "1 \u2212 corr(i, j)"), ("neural distance", "1 \u2212 corr(i, j)"),
              "fMRI (4), EEG/MEG (4),\nECoG (1)", "strips", "Neural\nSimilarity")]
     for y, track, mtop, htop, mlab, hlab, hsets, kind, score in rows:
-        C.text(-0.005, y + HH / 2, track, fontsize=8, ha="center", va="center", rotation=90)
+        C.text(-0.032, y + HH / 2, track, fontsize=8, ha="center", va="center", rotation=90)
         C.text(0.175, y + HH + 0.045, mtop, fontsize=7, ha="center", va="center", color=GREY)
         C.text(0.855, y + HH + 0.045, htop, fontsize=7, ha="center", va="center", color=GREY)
+        ex = EX["behavior" if kind == "bars" else "neural"]
         if kind == "bars":
-            hbars(0.095, y, 0.16, HH, [0.35, 0.8, 1.0, 0.55], MODEL)
-            hbars(0.775, y, 0.16, HH, [0.3, 0.7, 1.0, 0.65], HUMAN, words=False)
+            hbars(0.095, y, 0.16, HH, ex["surprisal"], MODEL, words=ex["words"])
+            hbars(0.775, y, 0.16, HH, ex["rt_ms"], HUMAN, fmt="{:.0f} ms")
         else:
-            strips(0.095, y, 0.16, HH, 5, MODEL)
-            strips(0.775, y, 0.16, HH, 9, HUMAN, words=False)
-        matrix(XM, y + 0.012, MW, 11 if kind == "bars" else 21, MODEL)
-        matrix(XH, y + 0.012, MW, 12 if kind == "bars" else 22, HUMAN)
+            strips(0.095, y, 0.16, HH, ex["model_strip"], MODEL, words=ex["words"])
+            strips(0.775, y, 0.16, HH, ex["human_strip"], HUMAN)
+        matrix(XM, y + 0.012, MW, ex["model_rdm"], MODEL)
+        matrix(XH, y + 0.012, MW, ex["human_rdm"], HUMAN)
         arrow(C, (0.268, y + HH / 2), (XM - 0.01, y + HH / 2))
         arrow(C, (0.765, y + HH / 2), (XH + MW + 0.01, y + HH / 2))
         arrow(C, (XM + MW + 0.015, y + HH / 2 + 0.05), (XH - 0.015, y + HH / 2 + 0.05), lw=1.4, ms=9)
