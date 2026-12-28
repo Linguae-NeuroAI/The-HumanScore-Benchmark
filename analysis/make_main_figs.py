@@ -26,14 +26,10 @@ HALO = [pe.withStroke(linewidth=1.6, foreground="white")]
 def load():
     B = pd.read_csv(H / "data/own_bench_seedmean.csv")
     B["axis"] = B.modality.map({"behavioral": "reading", "neural": "brain"})
-    # Ministral-3 on LPP excluded, as in make_figs.py (embeddings extracted without the language-model weights)
-    B = B[~((B.dataset == "lpp_fmri") & B.model_id.str.startswith("mistralai/Ministral-3"))]
     C = B.groupby(["model_id", "axis"]).score_norm.median().unstack("axis")
     meta = B.drop_duplicates("model_id").set_index("model_id")[["group", "n_params"]]
     C = C.join(meta)
     C["lp"] = np.log10(C.n_params)
-    # a median over 8 datasets is not comparable with one over 9: Ministral-3 has no Neural Similarity
-    C.loc[C.index.str.startswith("mistralai/Ministral-3"), "brain"] = np.nan
     return B, C, meta
 
 

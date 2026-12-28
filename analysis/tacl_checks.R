@@ -1,11 +1,9 @@
 # Run from paperwriting with Rscript tacl_checks.R. No model fitting required.
 b <- read.csv("data/own_bench_seedmean.csv")
-b <- subset(b, dataset != "lpp_fmri" | !startsWith(model_id,"mistralai/Ministral-3"))
 print(table(b$dataset))
 x <- aggregate(score_norm ~ model_id + modality + n_params, b, median)
 x <- reshape(x, direction="wide", idvar=c("model_id","n_params"),timevar="modality")
-x <- subset(x,!startsWith(model_id,"mistralai/Ministral-3"))
-stopifnot(nrow(x)==110, all(complete.cases(x)))
+stopifnot(nrow(x)==113, all(complete.cases(x)))
 r <- function(y) residuals(lm(rank(y) ~ rank(x$n_params)))
 print(with(x,cor(r(score_norm.behavioral),r(score_norm.neural))))
 # Recompute the size pattern with one vote per reading corpus and neural dataset.
@@ -56,4 +54,4 @@ print(colSums(wc*cbind(rep(-1,nrow(wc)),rep(1,nrow(wc)))>0))
 # Observed scores, all settings contribute equally within each mechanism.
 panel <- aggregate(score~size+ptype+axis,subset(a,corpus=="pile"),mean)
 print(panel)
-stopifnot(nrow(wc)==12,all(table(q$ppl_set)["common"]==nrow(q)))
+stopifnot(nrow(wc)==13,all(table(q$ppl_set)["common"]==nrow(q)))

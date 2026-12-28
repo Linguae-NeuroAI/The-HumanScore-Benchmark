@@ -13,16 +13,12 @@ T = H.parent / "tables"; T.mkdir(exist_ok=True); ROOT = H.parent
 B = pd.read_csv(H / "data/own_bench_seedmean.csv")
 CFG = pd.read_csv(H / "data/model_to_config.csv").set_index("model_id").config   # trained network -> model (configuration)
 B["axis"] = B.modality.map({"behavioral": "reading", "neural": "brain"})
-# Ministral-3 on LPP excluded (user 2026-12-07: LPP embeddings extracted without the language-model weights); also in build_base.py for the next rebuild
-B = B[~((B.dataset == "lpp_fmri") & B.model_id.str.startswith("mistralai/Ministral-3"))]
 GROUPS = {"LLM": ("Standard", "#4c566a", "o"), "Memory-Constrained": ("Memory-constrained", "#d1495b", "s"),
           "BabyLM": ("Data-constrained (BabyLM)", "#2e86ab", "^"), "Constrained-BabyLM": ("Memory- and data-constrained", "#8f5fbf", "D")}
 # composite per model and axis = median of the ceiling-normalised scores over units (benchmark convention)
 C = B.groupby(["model_id", "axis"]).score_norm.median().unstack("axis")
 meta = B.drop_duplicates("model_id").set_index("model_id")[["group", "lineage", "n_params", "memory", "data"]]
 C = C.join(meta); C["lp"] = np.log10(C.n_params)
-# a median over 8 units is not comparable with one over 9 (unit scales differ), so Ministral-3 has no brain composite
-C.loc[C.index.str.startswith("mistralai/Ministral-3"), "brain"] = np.nan
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "font.family": "serif"})
 fig, axes = plt.subplots(1, 2, figsize=(7.2, 3.0))
 out = []
@@ -55,7 +51,10 @@ rows = []
 for (a, d), g in B.groupby(["axis", "dataset"]):
     lp = np.log10(g.n_params); s = spearmanr(lp, g.score_norm); st = g[g.group == "LLM"]; s2 = spearmanr(np.log10(st.n_params), st.score_norm)
     rows.append(dict(axis=a, unit=d, n_models=len(g), ceiling=g.ceiling.iloc[0], median=g.score_norm.median(), max=g.score_norm.max(),
-                     share_above_1=(g.score_norm > 1).mean(), rho_size=s.statistic, p=s.pvalue, rho_size_std=s2.statistic, p_std=s2.pvalue))
+                     share_above_1=(g.score_norm > 1).mean(),
+                     # upper bound of the normalized score: what a noise-free predictor of the full-sample data would reach, in units
+                     # of the split-half reference (Spearman-Brown; reports/suite/normalisation.py: score_full = score_norm / bound)
+                     bound=(g.score_norm / g.score_full).median(), rho_size=s.statistic, p=s.pvalue, rho_size_std=s2.statistic, p_std=s2.pvalue))
 U = pd.DataFrame(rows); U.to_csv(H / "units.csv", index=False)
 pd.set_option("display.width", 220); print(U.round(4).to_string(index=False))
 for a, g in U.groupby("axis"):
@@ -81,9 +80,9 @@ from statsmodels.stats.multitest import multipletests
 for c in ("p", "p_std"): U[c] = U.groupby("axis")[c].transform(lambda x: multipletests(x, method="holm")[1])
 L = []
 for a, title in (("reading", "Reading times"), ("brain", "Brain recordings")):
-    L.append(rf"\multicolumn{{6}}{{@{{}}l}}{{\textit{{{title}}}}}\\")
+    L.append(rf"\multicolumn{{7}}{{@{{}}l}}{{\textit{{{title}}}}}\\")
     for r in U[U.axis == a].itertuples():
-        L.append(f"{NAME[r.unit]} & {1000 * r.ceiling:.2f} & {r.median:.2f} & {r.max:.2f} & ${r.rho_size:+.2f}{star(r.p)}$ & ${r.rho_size_std:+.2f}{star(r.p_std)}$\\\\")
+        L.append(f"{NAME[r.unit]} & {1000 * r.ceiling:.2f} & {r.median:.2f} & {r.max:.2f} & {r.bound:.1f} & ${r.rho_size:+.2f}{star(r.p)}$ & ${r.rho_size_std:+.2f}{star(r.p_std)}$\\\\")
     L.append(r"\addlinespace")
 (T / "units_table.tex").write_text("\n".join(L[:-1]) + "\n")
 
@@ -143,13 +142,15 @@ pooled(B[~((B.family == "attnc") & (B.memory == 0))], "without our standard mode
 print("our standard models:", B[(B.family == "attnc") & (B.memory == 0)].drop_duplicates("model_id").groupby(["group"]).size().to_dict())
 
 # ---- Figure 2: Pareto fronts, layout of page 2 of "Figures LLM-Human Benchmark.pdf": (A) all datasets, (B) Le Petit Prince fMRI x Natural Stories SPR (Podcast ECoG until 2026-12-23)
-PCOL = {"LLM": ("Standard LLM", "#1f77b4"), "Memory-Constrained": ("Memory-Constrained", "#d62728"),
-        "Constrained-BabyLM": ("Constrained-BabyLM", "#9467bd"), "BabyLM": ("BabyLM", "#2ca02c")}
+# group names, colours and markers of the text, Figure 1B and make_main_figs.py (2026-12-28)
+PCOL = {"LLM": ("Standard", "#2F6FD0"), "Memory-Constrained": ("Memory-constrained", "#C8452F"),
+        "BabyLM": ("Data-constrained", "#3E9B4F"), "Constrained-BabyLM": ("Memory- and data-constrained", "#7B55C7")}
+PMK = {"LLM": "o", "Memory-Constrained": "s", "BabyLM": "^", "Constrained-BabyLM": "D"}
 def short(m):
     s = m.rstrip("/").split("/")[-1]
     if re.fullmatch(r"[a-z0-9]+:[a-z]+:\d+M", m):                       # our models (configuration set:type:size)
         st, t, z = m.split(":")
-        return {"vanilla": "Ours-Standard", "alibi": "Ours-ALiBi", "forget": "Ours-Forgetting", "stickbreaking": "Ours-StickBreaking", "noisy": "Ours-Noisy", "ngram": "Ours-Window"}[t] + "-" + z + ("-BabyLM" if st.startswith("b") else "")
+        return {"vanilla": "Standard", "alibi": "ALiBi", "forget": "Forgetting", "stickbreaking": "StickBreaking", "noisy": "Noisy", "ngram": "Window"}[t] + "-" + z + ("-BabyLM" if st.startswith("b") else "") + "\u2020"   # dagger: trained for this study
     for a, b in (("babylm-baseline-", "BabyLM-"), ("-longcrawl64-48b", ""), ("-deduped", ""), ("-hf", ""), ("-pile", ""), ("gpt-bert", "GPTBERT"), ("rwkv-4-", "RWKV4-"), ("_", "-")):
         s = s.replace(a, b)
     return s
@@ -239,7 +240,6 @@ md_rows = []
 for ds, f in (("lpp", "rsa/lpp/scores_lag5_xrun_md0.1_merged.csv"), ("ns_fmri", "rsa/ns_fmri/scores_lag5_xstory.csv"), ("pereira", None), ("podcast", None)):
     if f is None: s = MD_SRC[ds]
     else: s = pd.read_csv(RES / f); s = s[s.representation == "wholenet_no0"].drop_duplicates(["network", "model_id"])
-    if ds == "lpp": s = s[~s.model_id.str.startswith("mistralai/Ministral-3")]
     s = s.assign(model_id=s.model_id.map(CFG)); s = s[s.model_id.isin(M2.index)]
     s = s.groupby(["network", "model_id"], as_index=False).delta_ll_per_obs.mean()          # seeds -> model
     for net, g in s.groupby("network"):
@@ -264,18 +264,19 @@ PB = pd.DataFrame({"y": FQ[FQ.bin == "any-hard"].groupby("model_id").norm.median
 mdx = MD[MD.network == "md"].groupby("model_id")["rank"].agg(["mean", "size"]); mdx = mdx[mdx["size"] == 4]["mean"]
 PC = pd.DataFrame({"y": C.reading, "x": mdx}).dropna().join(M2)
 fig, axes = plt.subplots(1, 3, figsize=(8.6, 3.5)); LAB = []
-for ax, P, let, ttl, xl in zip(axes, (PA, PB, PC), "ABC", ("Syntactic memory load", "Rare words", "Multiple-demand network"),
+for ax, P, let, ttl, xl in zip(axes, (PA, PB, PC), "ABC", ("High working-memory load", "High long-term-memory load", "Multiple-demand network"),
                                ("Neural Similarity", "Neural Similarity", "Neural Similarity, MD network\n(mean percentile rank, 4 datasets)")):
     sz = 12 + 26 * (np.log10(P.n_params) - 7).clip(lower=0)
     for g, (name, col) in PCOL.items():
-        m = P.group == g; ax.scatter(P.x[m], P.y[m], s=sz[m], color=col, alpha=.6, lw=.3, edgecolors="white")
+        m = P.group == g; ax.scatter(P.x[m], P.y[m], s=sz[m], color=col, alpha=.6, lw=.3, edgecolors="white", marker=PMK[g])
     k = front(P.x, P.y); F = P.iloc[k].sort_values("x")
     ax.plot(F.x, F.y, color="#222222", lw=1.2, zorder=3); ax.scatter(F.x, F.y, s=34, facecolors="none", edgecolors="#111111", lw=1.2, zorder=4)
     LAB.append((ax, F))
     ax.set_xlabel(xl, fontsize=8.5); ax.set_ylabel("Behavioral Similarity", fontsize=8.5); ax.set_title(ttl, fontsize=10, fontweight="bold")
-    ax.text(-.2, 1.07, let, transform=ax.transAxes, fontsize=14, fontweight="bold"); ax.set_ylim(top=P.y.max() * 1.12); ax.set_xlim(right=1.0 if let == "C" else P.x.max() * 1.6)   # C is a percentile rank: at most 1
+    ax.text(-.2, 1.07, let, transform=ax.transAxes, fontsize=14, fontweight="bold"); ax.set_ylim(top=P.y.max() * 1.12); ax.set_xlim(right=1.22 if let == "C" else P.x.max() * 1.6)   # C is a percentile rank (at most 1): room for the labels
+    if let == "C": ax.set_xticks([0, .2, .4, .6, .8, 1.0])
     print("panel", let, "n", len(P), "rho", round(spearmanr(P.x, P.y).statistic, 3), "front", [short(m) for m in F.index])
-h1 = [Line2D([], [], marker="o", ls="", color=c, label=n, ms=5) for n, c in PCOL.values()]
+h1 = [Line2D([], [], marker=PMK[g], ls="", color=c, label=n, ms=5) for g, (n, c) in PCOL.items()]
 fig.legend(handles=h1, fontsize=7.5, loc="upper center", ncol=4, frameon=False, handletextpad=.2)
 fig.tight_layout(rect=(0, 0, 1, .93)); place_labels(LAB, 6.3); fig.savefig(H.parent / "figures/fig_where.pdf"); fig.savefig(H.parent / "figures/fig_where.png", dpi=100); plt.close(fig)
 

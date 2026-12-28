@@ -31,13 +31,10 @@ perplexity are almost perfectly correlated ($\rho=-.95$), and size has no
 remaining association with either score once perplexity is taken into
 account. We therefore read the effect of size as an effect of the quality
 of the language model.
-% TODO (Boubacar): the perplexity analysis is new (Claude, from
-% data/own_bench_seedmean.csv, 113 models, median score per track, mean
-% log-perplexity over reading datasets, rank-based partial correlations):
-% rho(size, perplexity) = -.95; size adjusting for perplexity: -.12 (behavior),
-% -.05 (neural); perplexity adjusting for size: +.34 (behavior), -.48 (neural).
-% Untrained Pythia: median neural score ~.005 at every size (14M-12B), against
-% .06-.41 after training. Please verify.
+% Boubacar (2026-12-28): perplexity analysis verified on the 113 models (median score per track, mean log-perplexity
+% over the reading datasets, rank-based partial correlations): rho(size, perplexity) = -.95; size adjusting for
+% perplexity -.12 (behavior, p = .19) and -.05 (neural, p = .58); perplexity adjusting for size +.34 (behavior) and -.47
+% (neural), both p < .001. Untrained Pythia: median neural score .004 to .007 at every size, against .06 to .41 trained.
 
 On this reading, better language models move away from human behavior and
 toward the human brain for related reasons. Language models are trained to

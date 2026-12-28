@@ -11,7 +11,6 @@ H = Path(__file__).resolve().parent
 T = H.parent / "tables"; T.mkdir(exist_ok=True); ROOT = H.parent
 pd.set_option("display.width", 250); pd.set_option("display.max_rows", 200)
 B = pd.read_csv(H / "data/own_bench_seedmean.csv")
-B = B[~((B.dataset == "lpp_fmri") & B.model_id.str.startswith("mistralai/Ministral-3"))]
 B["axis"] = B.modality.map({"behavioral": "reading", "neural": "brain"}); B["lp"] = np.log10(B.n_params)
 B["z"] = B.groupby("dataset").score_norm.transform(lambda x: (x - x.mean()) / x.std())
 UN = B.drop_duplicates("dataset").set_index("dataset").axis
@@ -109,7 +108,7 @@ O = pd.read_csv(ROOT / "reports/suite/report/own_report/own_bench_all.csv"); O =
 sdu = O.groupby(["dataset", "config"]).score_norm.std().groupby("dataset").median(); ratio = (sdu / B.groupby("dataset").score_norm.std()).rename("ratio")
 print(pd.DataFrame({"axis": UN, "ratio": ratio}).groupby("axis").ratio.agg(["min", "median", "max"]).round(2).to_string()); print(ratio.sort_values().tail(4).round(2).to_dict())
 sdc = O.groupby(["config", "model_id", "axis"]).score_norm.median().unstack("axis").groupby("config").std().median()
-C = B.groupby(["model_id", "axis"]).score_norm.median().unstack("axis"); C.loc[C.index.str.startswith("mistralai/Ministral-3"), "brain"] = np.nan
+C = B.groupby(["model_id", "axis"]).score_norm.median().unstack("axis")
 rng = np.random.default_rng(0)
 for a in ("reading", "brain"):
     v = C[a].dropna().values; d = np.abs(v[:, None] - v[None, :])[np.triu_indices(len(v), 1)]; mdd = 1.96 * np.sqrt(2) * sdc[a]

@@ -24,12 +24,9 @@ A difference between groups therefore cannot be attributed to a
 constraint alone.
 We thus trained a standard Transformer and five memory-constrained 
 variants at three sizes (27, 46, and 125 million parameters), on the 
-Pile \citep{gao2020pile} and on the BabyLM corpus, so that each 
-constrained model has a standard counterpart of the same size and 
-training corpus.
-% TODO (Boubacar): state which BabyLM corpus we train on (10M or 100M 
-% words), and whether the eleven public BabyLM submissions and baselines 
-% all come from the same track.
+Pile \citep{gao2020pile} and on the 100-million-word BabyLM corpus, so 
+that each constrained model has a standard counterpart of the same size 
+and training corpus.
 Each mechanism is implemented as originally proposed; for the three 
 soft constraints, this means that the mechanism replaces the rotary 
 position embeddings of the standard model.
@@ -55,23 +52,18 @@ altogether.
 Three are \emph{soft} constraints, which reduce attention to distant 
 tokens without removing it: ALiBi adds a penalty to attention scores 
 that grows linearly with distance \citep{press2021train}; stick-breaking 
-attention allocates attention from the most recent token backwards 
-\citep{tan2025scaling}; and a forgetting gate learns to down-weight 
-earlier tokens \citep{lin2025forgetting}.
-% TODO (Boubacar): check the one-line descriptions of stick-breaking 
-% attention and of the forgetting gate above against our implementation 
-% and the original papers; correct them if they are imprecise.
+attention allocates attention from the most recent token backwards, 
+each token taking a share of what remains \citep{tan2025scaling}; and 
+a forgetting gate scales down the attention to a token at every later 
+position \citep{lin2025forgetting}.
 \emph{Noisy attention} adds noise to retrieved information, with 
 precision that decays with distance \citep{xu2026memory}.
 A \emph{hard window} restricts attention to a fixed number of preceding 
 tokens.
 The group contains networks that we trained with each mechanism, and 
-public models that use one of them 
+public models that use one of them: BLOOM (ALiBi), MoLM (stick-breaking), 
+and the Forgetting Transformer 
 \citep{workshop2022bloom,shen2023moduleformer,lin2025forgetting}.
-% TODO (Boubacar): confirm which mechanism each public memory-constrained 
-% model uses (BLOOM: ALiBi? MoLM: stick-breaking attention? Forgetting 
-% Transformer: forgetting gate), and say so explicitly here or in 
-% Table~\ref{tab:models}.
 
 \paragraph{Data-constrained models ($M=0$, $D=1$; 14 models).}
 These models are trained on the BabyLM corpus without a memory 
@@ -97,18 +89,10 @@ We use nine English reading corpora: three self-paced reading corpora
 eye-tracking corpora
 \citep{kennedy2003dundee,cop2017geco,luke2018provo,siegelman2022meco,berzak2025onestop,hollenstein2018zuco}.
 Together they provide 20 behavioral measures, one from each self-paced
-reading corpus and 17 from eye tracking (Appendix~\ref{app:datasets}).
-% TODO (Boubacar): list the 20 measures exactly. The score table has 
-% fp/gp/tt for Dundee, three entries for MECO, OneStop and Provo 
-% (one labelled "sp": what does it stand for?), two for GECO, and three 
-% for ZuCo that look like reading tasks rather than measures. The old 
-% text ("first-pass duration, go-past time, and total reading time where 
-% available") does not cover ZuCo.
+reading corpus and 17 from eye tracking (listed in
+Appendix~\ref{app:datasets}).
 For each measure, the reading time of a word is its mean over 
 participants (Appendix~\ref{app:implementation}).
-% TODO (Boubacar): confirm that spillover from the previous word is not 
-% modelled (the controls are word length and frequency only). If so, we 
-% should say it here or in Limitations.
 
 \paragraph{Model output.}
 The surprisal $S_i$ of a word $w_i$ is the negative log probability 
@@ -148,27 +132,19 @@ Four are fMRI datasets, two with isolated sentences
 or a scan window.
 Two measure N400 amplitudes at sentence-final words
 \citep{federmeier2007multiple,hubbard2019downstream,szewczyk2022context}.
-The neural track thus combines listening and reading.
-% TODO (Boubacar): give the number of listening and reading datasets 
-% (listening: the three continuous recordings and the two audiobook fMRI 
-% datasets; reading: Pereira, Tuckute and the two N400 studies?).
+The neural track thus combines listening (five datasets) and reading
+(four).
 
 For each item, the neural response $\mathbf{y}_i$ is the vector of 
 activity over recording channels or voxels, concatenated across 
 participants.
 Where the recording allows it, we restrict this vector to the language 
-network \citep{lipkin2022probabilistic}: the language-atlas voxels in 
-fMRI and the language-region electrodes in electrocorticography 
+network \citep{fedorenko2010new}: the language regions in fMRI and 
+electrocorticography 
 (Appendices~\ref{app:rsa} and~\ref{app:continuous}).
 A language model is a model of language processing, so the relevant 
 comparison is with the brain regions that process language, and not, 
 for example, with auditory or visual regions.
-% TODO (Boubacar): (1) say exactly what the response vector contains for 
-% each dataset (channels x time lags for the continuous recordings? one 
-% N400 amplitude per channel?); (2) say which channels are used for MEG 
-% and EEG, where we do not restrict to the language network; (3) check 
-% that lipkin2022probabilistic is the right citation for the language 
-% atlas in every fMRI dataset.
 
 \paragraph{Model embeddings.}
 For each item, we extract the model's hidden states at every layer, 
@@ -181,19 +157,18 @@ The whole network can be used because the dissimilarities defined below
 compare vectors of any dimensionality.
 Representations are averaged within words and within items, with two 
 exceptions described in Appendix~\ref{app:implementation}.
-% TODO (Boubacar): why the final token for Tuckute and not the average 
-% over words as in the other sentence-level datasets? Justify it here in 
-% one clause, or use the same pooling everywhere.
 
 \paragraph{Dissimilarity.}
 For a pair of items $(i, j)$, the model and human dissimilarities are 
 the correlation distances 
 $m_{ij} = 1 - \operatorname{corr}(\mathbf{z}_i, \mathbf{z}_j)$ and 
 $h_{ij} = 1 - \operatorname{corr}(\mathbf{y}_i, \mathbf{y}_j)$, where 
-$\operatorname{corr}$ is the Pearson correlation.
-% TODO (Boubacar): did we test another distance, for example cosine, 
-% instead of correlation distance? If so, report in the appendix whether 
-% the results change.
+$\operatorname{corr}$ is the Pearson correlation (an absolute difference 
+where the response is a single number; Appendix~\ref{app:rsa}).
+% Boubacar (2026-12-28): the models were not rescored with another distance. Checked instead that the cosine and the
+% correlation distance give almost the same model RDM (Tuckute sentences, all 278 networks; analysis/cosine_check.py ->
+% analysis/data/cosine_check.csv): the two RDMs correlate above .999 for 275 of the 278 networks (lowest: GPT-2 XL .945,
+% OPT-125M .995). Not reported in the paper.
 These dissimilarities compare multivariate patterns, as in 
 representational similarity analysis 
 \citep{kriegeskorte2008rsa,abnar2019blackbox}, and a model contributes 
@@ -226,11 +201,8 @@ Both regressions are evaluated with five-fold cross-validation over
 items \citep{schutt2023statistical}, so that no item contributes to both 
 training and test pairs (Appendix~\ref{app:rsa-cv}).
 The score of a model on a dataset is the mean held-out gain in Gaussian 
-log likelihood per pair over the baseline.
-% TODO (Boubacar): give the reason for scoring with the gain in Gaussian 
-% log likelihood, when RSA work usually reports a correlation between 
-% dissimilarity matrices and encoding work reports explained variance. 
-% One clause here is enough.
+log likelihood per pair over the baseline, as in evaluations of 
+surprisal against reading times \citep{wilcox2020predictive}.
 
 \paragraph{Normalization by a noise ceiling.}
 Datasets differ in how noisy they are, which limits how well any model 
@@ -240,14 +212,8 @@ participants predicting the other half, averaged over 15 random splits,
 and divide each model's score by this split-half reference.
 Because the reference is computed on half-samples and is not corrected 
 to the full sample, it is not a strict upper bound, and normalized 
-scores can exceed one (Appendix~\ref{app:rsa-ceilings}).
-% TODO (Boubacar): the previous version of the paper also reported an 
-% "RSA ceiling": the split-half correlation between the two half-sample 
-% RDMs, Spearman-Brown corrected to the full sample, then square-rooted. 
-% That one is a true upper bound (the best Podcast model reached .34 of 
-% it). Why was it dropped? Should we report it next to the current 
-% reference (at least in the appendix), so that "noise ceiling" is 
-% literally accurate and readers can see how far models are from it?
+scores can exceed one; Appendix~\ref{app:rsa-ceilings} gives an upper 
+bound.
 
 \paragraph{Track scores.}
 A model's Behavioral Similarity is its median normalized score over the 
@@ -278,10 +244,6 @@ withheld for anonymous review.}
 A submission is a link to a model on the Hugging Face Hub: any English
 autoregressive language model with public weights that returns next-token
 probabilities and the hidden states of every layer.
-% TODO (Boubacar): this criterion excludes masked language models, but
-% the BabyLM group includes GPT-BERT. Either state how such models are
-% scored and widen the criterion, or keep it and say that GPT-BERT is
-% run in its autoregressive mode.
 We run the model with frozen weights through the same pipeline as all
 other models, and report its two scores together with the Pareto front of
 Figure~\ref{fig:pareto}, updated with each submission.

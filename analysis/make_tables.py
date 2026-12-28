@@ -36,19 +36,22 @@ def get(d, term, **kw):
 # seeds of one configuration = one model (user 2026-12-07): fits.R on data/own_bench_seedmean.csv (seedmean.py)
 # state-space / recurrent models counted as standard models, no separate indicator (user 2026-12-07): fits.R with SSM=standard
 b = pd.read_csv(H / "data/own_bench_seedmean_coefficients_noppl_nossm.csv"); b = b[(b.fixed == "md") & (b.random == "indep")]
-T = ["memory", "data", "memory:data", "log_params"]
+TERMS = ["memory", "data", "memory:data", "log_params"]   # (T is the tables folder)
 b = holm(b, "axis", "log_params")
 L = [r"\multicolumn{5}{@{}l}{\textit{All datasets \quad (20 reading measures; 9 neural datasets)}} \\"]
 for ax, lab in (("Behavior", "Behavior"), ("Brain", "Brain")):
-    L.append(f"\\quad {lab} & " + " & ".join(cellh(get(b, t, axis=ax)) for t in T) + r" \\")
+    L.append(f"\\quad {lab} & " + " & ".join(cellh(get(b, t, axis=ax)) for t in TERMS) + r" \\")
 # two-dataset control (two_dataset_fits.R -> data/two_dataset_coef.csv): one reading measure and one neural dataset, OLS on seed means
 tw = pd.read_csv(H / "data/two_dataset_coef.csv")
 tp = holm(tw[tw.fit == "pooled"], "axis", "log_params")
 L += [r"\addlinespace", r"\multicolumn{5}{@{}l}{\textit{One dataset on each side}} \\"]
 for ax, lab in (("Behavior", "Behavior, Natural Stories SPR"), ("Brain", "Brain, Le Petit Prince fMRI")):
-    L.append(f"\\quad {lab} & " + " & ".join(cellh(get(tp, t, axis=ax)) for t in T) + r" \\")
+    L.append(f"\\quad {lab} & " + " & ".join(cellh(get(tp, t, axis=ax)) for t in TERMS) + r" \\")
 n = b.groupby("axis")[["n_models", "n_units"]].first()
 (T / "pooled_table.tex").write_text("\n".join(L) + "\n"); print(n.to_string()); print("\n".join(L))
+# the two parts as separate tables of the paper (since 2026-12-28 written here; they were split by hand before)
+(T / "pooled_table_main.tex").write_text("\n".join(L[:3]) + "\n")
+(T / "pooled_table_two.tex").write_text("\n".join(l.replace("\\quad Behavior, ", "").replace("\\quad Brain, ", "") for l in L[-2:]) + "\n")
 
 # ---------------- appendix: robustness of the pooled fit (robust_fits.R -> data/robust_coefficients.csv)
 r = pd.read_csv(H / "data/robust_coefficients.csv")

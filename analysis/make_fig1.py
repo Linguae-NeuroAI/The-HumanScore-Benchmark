@@ -1,13 +1,15 @@
-"""Figure 1 (overview schematic). Hand-drawn with matplotlib; no data are read.
+"""Figure 1 (overview schematic). Hand-drawn with matplotlib; only panel D reads data.
 
 Run:  python analysis/make_fig1.py          -> figures/fig_overview.png
-All bars, patterns, matrices and the dots of panel D are illustrative values.
+The bars, patterns and matrices of panel C are illustrative values. The dots of panel D are the 113 models of the
+benchmark (median normalized score per track, analysis/data/own_bench_seedmean.csv, as in Figure 2).
 Group names and counts are those of the manuscript text (Section 3).
 """
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.colors import to_rgb
 from matplotlib.patches import Ellipse, FancyArrowPatch, FancyBboxPatch, Rectangle
 
@@ -187,14 +189,16 @@ def draw():
         D.add_patch(FancyArrowPatch((px, py), q, arrowstyle="-|>", mutation_scale=7, lw=1.0, color="black", shrinkA=0, shrinkB=0))
     D.text(px + pw / 2, py - 0.06, "Neural Similarity", fontsize=8, fontweight="bold", ha="center", va="center")
     D.text(px - 0.09, py + ph / 2, "Behavioral Similarity", fontsize=8, fontweight="bold", ha="center", va="center", rotation=90)
-    r = np.random.default_rng(4)
-    t = np.sort(r.uniform(0.08, 0.92, 14))
-    xs = px + pw * (0.08 + 0.72 * t + r.normal(0, 0.04, 14))
-    ys = py + ph * (0.72 - 0.60 * t + r.normal(0, 0.05, 14))
-    D.scatter(xs, ys, s=16, fc="#9A9A9A", ec="white", lw=0.4, zorder=3)     # illustrative, not the real models
-    D.text(px + pw * 0.30, py + ph * 0.20, "existing\nmodels", fontsize=7, ha="center", va="center", color=GREY, linespacing=1.0)
-    D.scatter([px + pw * 0.84], [py + ph * 0.86], marker="*", s=110, fc="black", ec="none", zorder=4)
-    D.text(px + pw * 0.80, py + ph * 0.70, "ideal\nmodel", fontsize=7, ha="center", va="center", linespacing=1.0)
+    # the 113 models of the benchmark: median normalized score per track (the two scores of Figure 2), both axes from 0,
+    # with room above the best model on each axis for the ideal model
+    S = pd.read_csv(H / "data/own_bench_seedmean.csv").groupby(["model_id", "modality"]).score_norm.median().unstack()
+    assert len(S) == 113 and S.notna().all().all()
+    xs = px + pw * S.neural / (1.22 * S.neural.max())
+    ys = py + ph * S.behavioral / (1.22 * S.behavioral.max())
+    D.scatter(xs, ys, s=7, fc="#9A9A9A", ec="white", lw=0.25, zorder=3)
+    D.text(px + pw * 0.33, py + ph * 0.10, "the 113 models", fontsize=7, ha="center", va="center", color=GREY, linespacing=1.0)
+    D.scatter([px + pw * 0.92], [py + ph * 0.92], marker="*", s=110, fc="black", ec="none", zorder=4)
+    D.text(px + pw * 0.88, py + ph * 0.77, "ideal\nmodel", fontsize=7, ha="center", va="center", linespacing=1.0)
     return fig
 
 
