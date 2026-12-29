@@ -1,14 +1,14 @@
-\section{AKIN}
+\section{ALIKE}
 \label{sec:benchmark}
 
-AKIN evaluates language models on two tracks, behavioral and neural, 
+ALIKE evaluates language models on two tracks, behavioral and neural, 
 which share one evaluation procedure: a cross-validated regression on 
 pairwise dissimilarities between linguistic items, normalized by a 
 split-half reference.
 \subsection{Models and Design}
 \label{sec:models}
 
-AKIN comprises 113 language models, from 14 million to 66 billion 
+ALIKE comprises 113 language models, from 14 million to 66 billion 
 parameters, organized in a $2\times2$ design crossing memory constraints 
 ($M$) with data constraints ($D$) 
 (Figure~\ref{fig:overview}B; Table~\ref{tab:models}).
@@ -234,12 +234,12 @@ intervals (Appendix~\ref{app:implementation}).
 \subsection{Leaderboard}
 \label{sec:leaderboard}
 
-AKIN is maintained as a public leaderboard, so that new models can be
+ALIKE is maintained as a public leaderboard, so that new models can be
 compared with the 113 models evaluated here.\footnote{The address is
 withheld for anonymous review.}
 % For the final version, replace the footnote text by:
 % \url{https://github.com/Linguae-NeuroAI/The-HumanScore-Benchmark}
-% (repository to be renamed to match AKIN).
+% (repository to be renamed to match ALIKE).
 A submission is a link to a model on the Hugging Face Hub: any English
 autoregressive language model with public weights that returns next-token
 probabilities and the hidden states of every layer.
