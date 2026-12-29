@@ -202,7 +202,7 @@ Within each dataset and region set, we rank the 198 trained networks by raw scor
 \begin{table}[H]
 \centering
 \footnotesize\setlength{\tabcolsep}{3pt}
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}lccccc@{}}
+\resizebox{.78\linewidth}{!}{\begin{tabular}{@{}lccccc@{}}
 \toprule
  & & \multicolumn{2}{c}{Behavior} & \multicolumn{2}{c}{Brain} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}
@@ -213,6 +213,22 @@ Variant & Models & Memory & Data & Memory & Data \\
 \end{tabular}}
 \caption{\textbf{Robustness of the Regression Across Models.} Alternative specifications for Table~\ref{tab:pooled}. Coefficients (SE) for the memory constraint among models not trained on BabyLM data, and for the data constraint among models without a memory constraint. Stars use unadjusted tests at the thresholds in Table~\ref{tab:pooled}, which uses Holm adjustment; this is why some stars of the first row differ from those of Table~\ref{tab:pooled}. \textit{The behavioral advantage of memory-constrained models is not significant in four of the five alternative specifications, whereas the effects of the data constraint keep their sign and significance.}}
 \label{tab:robust}
+\end{table}
+
+\begin{table}[H]
+\centering
+\footnotesize\setlength{\tabcolsep}{3pt}
+\resizebox{.80\linewidth}{!}{\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{Reading times} & \multicolumn{2}{c}{Neural data} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+ & Surprisal (benchmark) & Embeddings & Mixed-effects regression & Embeddings (benchmark) & Surprisal \\
+\midrule
+\csname @@input\endcsname tables/crossing_table.tex
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Regressions With Another Model Feature or Another Scoring.} Coefficients (SE) of the regressions of Tables~\ref{tab:pooled} and~\ref{tab:matched}, on scores standardized within measure or dataset, for all 278 networks. Embeddings, surprisal: the procedure of \S\ref{sec:scoring} with the feature of the other track. Mixed-effects regression: held-out gain in log likelihood when the surprisal of a word and of the two preceding words is added to a regression of single reading times on length and frequency, with random intercepts for readers and words.}
+\label{tab:crossing}
 \end{table}
 
 \begin{table}[H]
@@ -266,13 +282,26 @@ Dataset & Trained & Untrained & Trained & Untrained & Difference \\
 
 \begin{table}[H]
 \centering\footnotesize
-\begin{tabular}{@{}lcccccc@{}}
+\begin{minipage}[t]{.43\textwidth}
+\centering
+\resizebox{\linewidth}{!}{\begin{tabular}[t]{@{}lcccccc@{}}
 \toprule
- & Ceiling & Median & Max & Bound & $\rho$ size, all & $\rho$ size, standard \\
+Reading times & Ceiling & Median & Max & Bound & $\rho$ all & $\rho$ standard \\
 \midrule
-\csname @@input\endcsname tables/units_table.tex
+\csname @@input\endcsname tables/units_table_read.tex
 \bottomrule
-\end{tabular}
-\caption{\textbf{Results for Each Behavioral Measure and Neural Dataset.} Ceiling: split-half gain in log-likelihood per pair ($\times 10^{-3}$). Median and maximum of the normalized score over models; Bound: normalized score of a noise-free predictor of the full-sample data (Spearman--Brown; Appendix~\ref{app:rsa-ceilings}); Spearman correlation of the score with model size across all models and across the standard models only. $^{*}$: $p<.05$ after Holm correction within reading measures and within neural datasets. \textit{Larger models have lower scores on 18 of the 20 behavioral measures and higher scores on all nine neural datasets.}}
+\end{tabular}}
+\end{minipage}\hfill
+\begin{minipage}[t]{.49\textwidth}
+\centering
+\resizebox{\linewidth}{!}{\begin{tabular}[t]{@{}lcccccc@{}}
+\toprule
+Neural data & Ceiling & Median & Max & Bound & $\rho$ all & $\rho$ standard \\
+\midrule
+\csname @@input\endcsname tables/units_table_brain.tex
+\bottomrule
+\end{tabular}}
+\end{minipage}
+\caption{\textbf{Results for Each Behavioral Measure and Neural Dataset.} Ceiling: split-half gain in log-likelihood per pair ($\times 10^{-3}$). Median and maximum of the normalized score over models; Bound: normalized score of a noise-free predictor of the full-sample data (Spearman--Brown; Appendix~\ref{app:rsa-ceilings}); $\rho$: Spearman correlation of the score with model size, across all models and across the standard models only. $^{*}$: $p<.05$ after Holm correction within reading measures and within neural datasets. \textit{Larger models have lower scores on 18 of the 20 behavioral measures and higher scores on all nine neural datasets.}}
 \label{tab:units}
 \end{table}

@@ -85,6 +85,9 @@ for a, title in (("reading", "Reading times"), ("brain", "Brain recordings")):
         L.append(f"{NAME[r.unit]} & {1000 * r.ceiling:.2f} & {r.median:.2f} & {r.max:.2f} & {r.bound:.1f} & ${r.rho_size:+.2f}{star(r.p)}$ & ${r.rho_size_std:+.2f}{star(r.p_std)}$\\\\")
     L.append(r"\addlinespace")
 (T / "units_table.tex").write_text("\n".join(L[:-1]) + "\n")
+# the two halves, set side by side in the appendix (rows without the group header and the spacing line)
+_rows = [l for l in L[:-1] if not l.startswith("\\multicolumn") and l.strip() != "\\addlinespace"]
+(T / "units_table_read.tex").write_text("\n".join(_rows[:20]) + "\n"); (T / "units_table_brain.tex").write_text("\n".join(_rows[20:]) + "\n")
 
 # ---- appendix: scaling per dataset (one panel per reading measure / neural dataset); U holds the Holm-corrected p values here
 for a, ncol, fn in (("reading", 5, "fig_scaling_reading.pdf"), ("brain", 5, "fig_scaling_brain.pdf")):

@@ -69,7 +69,30 @@ both tracks.
 
 The same pattern holds when each track is reduced to one widely studied
 dataset, Natural Stories self-paced reading and Le Petit Prince fMRI
-(Figure~\ref{fig:pareto-two}; Table~\ref{tab:pooled-two}).
+(Figure~\ref{fig:pareto-two}; Table~\ref{tab:pooled-two}). It also holds
+when both tracks use the same model feature
+(Table~\ref{tab:crossing}). Behavioral Similarity correlates
+with the gain from a conventional mixed-effects regression on surprisal
+($\rho=.82$), which also decreases with size but is not higher for
+BabyLM models.
+% Boubacar (2026-12-28): Table 1 and the minimal pairs with the features exchanged, all 113 models (278 networks) on all 20
+% reading measures and 9 neural datasets (analysis/build_crossing_scores.py, crossing_fits.R -> analysis/data/crossing_coef.csv,
+% crossing_matched_coef.csv). Same regressions as Table 1 and Table 3.
+% Neural data from surprisal (recomputed from the current caches):
+%   Table 1: memory -.15 (n.s.), data -.55***, interaction +.21 (n.s.), size +.27***  [embeddings: -.08, -.18**, +.03, +.27***]
+%   minimal pairs: ALiBi -.04, forgetting +.03, stick-breaking +.04, noisy -.09, hard window -.02 (all n.s.); size +.49***.
+% Reading times from whole-network embeddings (sliding-window step of half the window):
+%   Table 1: memory +.0009 (n.s.), data +.0041***, interaction -.0040***, size -.0007 (p=.02)  [surprisal: +.028**, +.073***,
+%   -.050**, -.079***]. Scores are small (median .002 of the reference, against .29 with surprisal); in SD units: memory +.19
+%   (n.s.), data +1.12***, interaction -1.05***, size -.25***. Median over the 20 measures vs size: rho = -.81 (surprisal -.82).
+%   minimal pairs: soft constraints -.0015 (p=.03; in SD units -.50, p=.10), noisy +.0006 (n.s.), hard window -.0010 (n.s.);
+%   BabyLM -.0006 (n.s.) and size +.0003 (n.s.) among soft constraints and their twins: the size and BabyLM effects of Table 3
+%   on behavioral scores (-.070***, +.019*) do NOT appear with embeddings among our networks.
+% Conventional regression (analysis/build_lme_scores.py, lme_spillover_fits.R; 5,560 fits, no warning, no singular fit):
+%   rt ~ len0 + frq0 + len1 + frq1 + len2 + frq2 + surp0 + surp1 + surp2 + (1 | subject) + (1 | item), five folds over items.
+%   113 models, SD units: memory +.10 (n.s.), data -.38*, interaction -.06 (n.s.), size -.61*** [benchmark: +.23**, +.31**, -.23, -.63***].
+%   Minimal pairs: soft +.14 (n.s.), noisy -.16 (n.s.), hard window -1.25***, BabyLM -.24 (n.s.), size +.39* [benchmark size -1.00***]:
+%   the conventional gain is flat up to about 200M parameters and declines beyond; the benchmark score declines from about 60M.
 
 \paragraph{Minimal pairs.}
 \label{sec:results-matched}
